@@ -1,313 +1,1365 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Digital Archive — Thematic Scatter &amp; Curiosities Canvas</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #ffffff;
-      --ink: #141414;
-      --muted: #6e6e6e;
-      --faint: #eeeeee;
-      --panel-bg: rgba(255, 255, 255, 0.92);
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARXIU DIGITAL — Spatial & Analytical Archive</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #111111;
+    --muted: #767676;
+    --border: #e5e5e5;
+    --font: "Helvetica Neue", Helvetica, "Courier New", Courier, monospace;
+    --fs: 12px;
 
-      /* Subtle semantic text colors (strictly uniform 12px font size throughout) */
-      --c-contracts: #1f4e78;    /* Danish Employment Contracts & Admin */
-      --c-payroll: #6b2d5c;      /* Spanish Payslips, Tax & Family Logistics */
-      --c-migration: #1d5c46;    /* Body, Space, Migration & Waiting Reflections */
-      --c-finearts: #7a4919;     /* Fine Arts Studio, Friends, AI & Berlin Cat Rescue */
-      --c-siteops: #2f3e46;      /* Site Logistics, Water Dispensers & Safety */
-      --c-archive: #4a4a4a;      /* Archival Letters, Notes & Cross-Source Metrics */
-    }
+    /* Subtle categorical text colors on pure white */
+    --c-personal: #8a2b52;  /* Friends / Family / Partner */
+    --c-berlin: #2e6b4e;    /* Berlin / Erasmus / Social */
+    --c-art: #6b3fa0;       /* Artistic Research / Waiting / Code */
+    --c-work: #1a4b84;      /* Denmark EHS / Site Operations */
+    --c-meta: #666666;      /* Dates / Metrics / Anomalies */
+  }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+  body.font-courier {
+    --font: "Courier New", Courier, monospace;
+  }
 
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background-color: var(--bg);
-      color: var(--ink);
-      font-family: "Helvetica Neue", Helvetica, "Liberation Sans", "Inter", sans-serif;
-      font-weight: 400;
-      font-size: 12px;
-      line-height: 1.42;
-      -webkit-font-smoothing: antialiased;
-    }
+  body.font-helvetica {
+    --font: "Helvetica Neue", Helvetica, "Courier New", Courier, monospace;
+  }
 
-    /* Borderless floating control bar — top-left */
-    .floating-controls {
-      position: fixed;
-      top: 10px;
-      left: 12px;
-      z-index: 40;
-      background: var(--panel-bg);
-      border: none;
-      padding: 6px 8px;
-      max-width: 340px;
-      font-size: 11px;
-      font-weight: 400;
-    }
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-      margin-bottom: 5px;
-    }
+  html, body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: var(--fs);
+    font-weight: 400;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    height: 100%;
+    width: 100%;
+  }
 
-    .ctrl-input,
-    .ctrl-select,
-    .ctrl-btn {
-      font-family: "Helvetica Neue", Helvetica, "Liberation Sans", "Inter", sans-serif;
-      font-weight: 400;
-      font-size: 11px;
-      color: var(--ink);
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid #d8d8d8;
-      padding: 2px 4px;
-      height: 20px;
-      line-height: 1;
-      outline: none;
-    }
+  /* Minimal Floating Top-Left Control Bar */
+  #hud {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    z-index: 1000;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.94);
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--border);
+  }
 
-    .ctrl-input {
-      width: 145px;
-    }
+  #hud .title {
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg);
+    margin-right: 4px;
+  }
 
-    .ctrl-btn {
-      cursor: pointer;
-      color: var(--muted);
-    }
+  #hud input, #hud select, #hud button {
+    font-family: var(--font);
+    font-size: var(--fs);
+    font-weight: 400;
+    color: var(--fg);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #cccccc;
+    padding: 2px 4px;
+    outline: none;
+    border-radius: 0;
+  }
 
-    .ctrl-btn:hover {
-      color: var(--ink);
-    }
+  #hud input:focus, #hud select:focus {
+    border-bottom-color: var(--fg);
+  }
 
-    .ctrl-btn.active {
-      color: var(--ink);
-      border-bottom: 1px solid var(--ink);
-    }
+  #hud input {
+    width: 155px;
+  }
 
-    .legend-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px 10px;
-      margin-top: 4px;
-      font-size: 11px;
-    }
+  #hud button {
+    cursor: pointer;
+    border: 1px solid #d4d4d4;
+    padding: 2px 8px;
+    background: #ffffff;
+  }
 
-    .legend-item {
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      color: var(--muted);
-    }
+  #hud button:hover {
+    border-color: #111111;
+  }
 
-    .legend-item:hover {
-      color: var(--ink);
-    }
+  #hud button.active {
+    background: #111111;
+    color: #ffffff;
+    border-color: #111111;
+  }
 
-    .legend-item.dimmed {
-      opacity: 0.25;
-    }
+  #hud .counter {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
 
-    .swatch {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-    }
+  /* Subtle Legend Bottom-Left */
+  #legend {
+    position: fixed;
+    bottom: 12px;
+    left: 16px;
+    z-index: 900;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 3px 6px;
+    color: var(--muted);
+    pointer-events: none;
+  }
 
-    /* Borderless marginalia / metadata panel — top-right */
-    .marginalia-panel {
-      position: fixed;
-      top: 10px;
-      right: 12px;
-      z-index: 45;
-      width: 315px;
-      max-height: calc(100vh - 20px);
-      overflow-y: auto;
-      background: var(--panel-bg);
-      border: none;
-      padding: 6px 8px;
-      font-size: 11.5px;
-      font-weight: 400;
-    }
+  #legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
 
-    .marginalia-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      padding-bottom: 4px;
-      margin-bottom: 6px;
-      color: var(--muted);
-      font-size: 11px;
-      letter-spacing: 0.03em;
-    }
+  #legend i {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
 
-    .marginalia-close {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-family: "Helvetica Neue", Helvetica, "Liberation Sans", "Inter", sans-serif;
-      font-size: 11px;
-      font-weight: 400;
-      cursor: pointer;
-      padding: 0;
-    }
+  /* Spatial Scatter Viewport */
+  #scatter-viewport {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: auto;
+    cursor: grab;
+    background: #ffffff;
+  }
 
-    .marginalia-close:hover {
-      color: var(--ink);
-    }
+  #scatter-viewport:active {
+    cursor: grabbing;
+  }
 
-    .meta-row {
-      margin-bottom: 4px;
-      word-break: break-word;
-    }
+  #scatter-canvas {
+    position: relative;
+    width: 3400px;
+    height: 2200px;
+    background: #ffffff;
+  }
 
-    .meta-label {
-      color: var(--muted);
-    }
+  /* Faint Chronological & Thematic Axis Markers */
+  .axis-label {
+    position: absolute;
+    color: #b8b8b8;
+    font-size: var(--fs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    pointer-events: none;
+    user-select: none;
+  }
 
-    .quote-block {
-      margin-top: 7px;
-      padding-top: 6px;
-      color: var(--ink);
-      white-space: pre-wrap;
-    }
+  .axis-line-h {
+    position: absolute;
+    left: 60px;
+    right: 60px;
+    height: 1px;
+    background: #f3f3f3;
+    pointer-events: none;
+  }
 
-    /* Expansive 2D Spatial Canvas */
-    .canvas-viewport {
-      width: 100%;
-      min-height: 100vh;
-      overflow: auto;
-      position: relative;
-      background: var(--bg);
-      cursor: grab;
-    }
+  .axis-line-v {
+    position: absolute;
+    top: 60px;
+    bottom: 60px;
+    width: 1px;
+    background: #f3f3f3;
+    pointer-events: none;
+  }
 
-    .canvas-viewport.dragging {
-      cursor: grabbing;
-      user-select: none;
-    }
+  /* Scattered Data Points — STRICTLY UNIFORM FONT SIZE */
+  .node {
+    position: absolute;
+    font-family: var(--font);
+    font-size: var(--fs);
+    font-weight: 400;
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+    padding: 1px 3px;
+    transition: opacity 0.15s ease, background-color 0.12s ease;
+    user-select: none;
+  }
 
-    .spatial-canvas {
-      position: relative;
-      width: 2680px;
-      height: 1960px;
-      background: var(--bg);
-      transform-origin: 0 0;
-    }
+  .node:hover, .node.selected {
+    background: #f4f4f4;
+    text-decoration: underline;
+    z-index: 50;
+  }
 
-    .cluster-anchor {
-      position: absolute;
-      font-size: 11px;
-      font-weight: 400;
-      color: var(--muted);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      pointer-events: none;
-      user-select: none;
-    }
+  .node.dimmed {
+    opacity: 0.13;
+  }
 
-    .scatter-item {
-      position: absolute;
-      font-family: "Helvetica Neue", Helvetica, "Liberation Sans", "Inter", sans-serif;
-      font-size: 12px;
-      font-weight: 400;
-      line-height: 1.32;
-      cursor: pointer;
-      white-space: nowrap;
-      padding: 1px 2px;
-      transition: opacity 0.12s ease, background-color 0.12s ease;
-    }
+  .node[data-theme="personal"] { color: var(--c-personal); }
+  .node[data-theme="berlin"] { color: var(--c-berlin); }
+  .node[data-theme="art"] { color: var(--c-art); }
+  .node[data-theme="work"] { color: var(--c-work); }
+  .node[data-theme="meta"] { color: var(--c-meta); }
 
-    .scatter-item.phrase-item {
-      white-space: normal;
-      max-width: 255px;
-    }
+  /* Marginalia / Tooltip Inspector (Top-Right) */
+  #marginalia {
+    position: fixed;
+    top: 14px;
+    right: 16px;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    background: rgba(255, 255, 255, 0.97);
+    border-left: 1px solid #d8d8d8;
+    padding: 8px 12px;
+    z-index: 1000;
+    display: none;
+  }
 
-    .scatter-item:hover,
-    .scatter-item.selected {
-      background-color: #f2f2f2;
-      z-index: 25;
-    }
+  #marginalia.visible {
+    display: block;
+  }
 
-    .scatter-item.matched {
-      background-color: #fff6bf;
-      z-index: 20;
-    }
+  #marginalia .m-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
 
-    .scatter-item.dimmed {
-      opacity: 0.14;
-    }
+  #marginalia .m-title {
+    font-weight: 500;
+  }
 
-    /* Theme text colors (uniform 12px size) */
-    .theme-contracts { color: var(--c-contracts); }
-    .theme-payroll   { color: var(--c-payroll); }
-    .theme-migration { color: var(--c-migration); }
-    .theme-finearts  { color: var(--c-finearts); }
-    .theme-siteops   { color: var(--c-siteops); }
-    .theme-archive   { color: var(--c-archive); }
+  #marginalia .m-close {
+    cursor: pointer;
+    color: var(--muted);
+    border: none;
+    background: none;
+    font-family: var(--font);
+    font-size: var(--fs);
+    padding: 0 2px;
+  }
 
-    /* Compact Analytical Index / Metrics Summary View */
-    .index-view {
-      display: none;
-      padding: 135px 24px 64px 24px;
-      max-width: 1140px;
-      font-size: 12px;
-      font-weight: 400;
-    }
+  #marginalia .m-close:hover {
+    color: var(--fg);
+  }
 
-    .index-view.active {
-      display: block;
-    }
+  #marginalia .m-row {
+    margin-bottom: 5px;
+    color: var(--fg);
+  }
 
-    .canvas-viewport.hidden {
-      display: none;
-    }
+  #marginalia .m-label {
+    color: var(--muted);
+    display: inline-block;
+    min-width: 74px;
+  }
 
-    .index-section {
-      margin-bottom: 26px;
-      padding-bottom: 14px;
-    }
+  #marginalia .m-quote {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #efefef;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #222222;
+  }
 
-    .index-heading {
-      font-size: 11px;
-      font-weight: 400;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin: 0 0 8px 0;
-    }
+  /* Analytical Index / Metrics Summary View */
+  #index-view {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 64px 24px 60px 24px;
+    background: #ffffff;
+  }
 
-    .metrics-line {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      margin-bottom: 8px;
-    }
+  #index-view.active {
+    display: block;
+  }
 
-    .compact-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-  </style>
+  .index-container {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .index-section {
+    margin-bottom: 32px;
+  }
+
+  .index-section h2 {
+    font-size: var(--fs);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid #111111;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+  }
+
+  .index-section p {
+    margin-bottom: 10px;
+    max-width: 76ch;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px 24px;
+    margin-bottom: 16px;
+  }
+
+  .metric-line {
+    border-bottom: 1px solid #eeeeee;
+    padding: 4px 0;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .metric-line span:first-child {
+    color: var(--muted);
+  }
+
+  .metric-line span:last-child {
+    font-variant-numeric: tabular-nums;
+  }
+
+  table.minimal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs);
+    margin-top: 8px;
+  }
+
+  table.minimal-table th,
+  table.minimal-table td {
+    text-align: left;
+    padding: 5px 8px;
+    border-bottom: 1px solid #eeeeee;
+    vertical-align: top;
+  }
+
+  table.minimal-table th {
+    font-weight: 500;
+    color: var(--muted);
+    border-bottom: 1px solid #cccccc;
+  }
+
+  .bar-inline {
+    display: inline-block;
+    height: 6px;
+    background: #111111;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  .index-item-list {
+    columns: 2 340px;
+    column-gap: 32px;
+  }
+
+  .index-item {
+    break-inside: avoid;
+    padding: 4px 0;
+    border-bottom: 1px solid #f4f4f4;
+    cursor: pointer;
+  }
+
+  .index-item:hover {
+    background: #f9f9f9;
+  }
+
+  .tag-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+</style>
 </head>
-<body>
-  <!-- Afegeix aquí la resta de l'HTML i l'script del teu arxiu -->
+<body class="font-helvetica">
+
+<!-- Minimal Floating Control Bar -->
+<div id="hud">
+  <span class="title">ARXIU DIGITAL</span>
+  <input type="text" id="searchInput" placeholder="filter keyword, person, quote..." aria-label="Filter archive">
+  <select id="themeFilter" aria-label="Filter by theme">
+    <option value="all">all themes (954+ entries)</option>
+    <option value="personal">personal / family / friends</option>
+    <option value="berlin">berlin / erasmus / nightlife</option>
+    <option value="art">artistic research / waiting / code</option>
+    <option value="meta">dates / metrics / anomalies</option>
+    <option value="work">denmark ehs / site ops</option>
+  </select>
+  <select id="yearFilter" aria-label="Filter by year">
+    <option value="all">all years (2025–2026)</option>
+    <option value="2025">2025</option>
+    <option value="2026">2026</option>
+  </select>
+  <button id="btnFontToggle" title="Switch between Helvetica Neue and Courier">font: helvetica neue</button>
+  <button id="btnReset" title="Clear filters">reset</button>
+  <button id="btnViewToggle" title="Switch view">analytical index / metrics</button>
+  <span class="counter" id="matchCount"></span>
+</div>
+
+<!-- Marginalia Inspector -->
+<div id="marginalia" role="region" aria-label="Entry Details">
+  <div class="m-header">
+    <span class="m-title" id="mLabel">—</span>
+    <button class="m-close" id="mClose" title="Close marginalia">close [×]</button>
+  </div>
+  <div class="m-row"><span class="m-label">date / span:</span><span id="mDate">—</span></div>
+  <div class="m-row"><span class="m-label">source:</span><span id="mSource">—</span></div>
+  <div class="m-row"><span class="m-label">theme:</span><span id="mTheme">—</span></div>
+  <div class="m-row"><span class="m-label">frequency:</span><span id="mFreq">—</span></div>
+  <div class="m-row"><span class="m-label">context:</span><span id="mContext">—</span></div>
+  <div class="m-quote" id="mQuote">—</div>
+</div>
+
+<!-- Subtle Legend -->
+<div id="legend">
+  <span><i style="background:var(--c-personal)"></i>personal / relationships</span>
+  <span><i style="background:var(--c-berlin)"></i>berlin / erasmus</span>
+  <span><i style="background:var(--c-art)"></i>waiting / art / code</span>
+  <span><i style="background:var(--c-meta)"></i>dates / metrics / anomalies</span>
+  <span><i style="background:var(--c-work)"></i>denmark ops</span>
+  <span>· horizontal: chronological drift (2025 → 2026) · vertical: intimate / reflective ↔ operational</span>
+</div>
+
+<!-- Spatial Scatter View -->
+<div id="scatter-viewport">
+  <div id="scatter-canvas">
+    <!-- Faint Chronological Vertical Guides -->
+    <div class="axis-line-v" style="left: 180px;"></div>
+    <div class="axis-label" style="left: 188px; top: 56px;">mid-2025 · denmark &amp; friendships</div>
+
+    <div class="axis-line-v" style="left: 920px;"></div>
+    <div class="axis-label" style="left: 928px; top: 56px;">late 2025 · studio, bookbinding &amp; trips</div>
+
+    <div class="axis-line-v" style="left: 1680px;"></div>
+    <div class="axis-label" style="left: 1688px; top: 56px;">early–mid 2026 · ai bots, coding &amp; transitions</div>
+
+    <div class="axis-line-v" style="left: 2480px;"></div>
+    <div class="axis-label" style="left: 2488px; top: 56px;">late 2026 · berlin &amp; "while i am waiting"</div>
+
+    <!-- Faint Thematic Horizontal Bands (Personal & Artistic Research at top/center) -->
+    <div class="axis-line-h" style="top: 560px;"></div>
+    <div class="axis-label" style="left: 56px; top: 88px;">band i · personal life, close friendships, daily banter &amp; relationships</div>
+
+    <div class="axis-line-h" style="top: 1080px;"></div>
+    <div class="axis-label" style="left: 56px; top: 572px;">band ii · artistic research ("while i am waiting"), philosophy, coding &amp; ai</div>
+
+    <div class="axis-line-h" style="top: 1580px;"></div>
+    <div class="axis-label" style="left: 56px; top: 1092px;">band iii · berlin erasmus life, dorm anecdotes, raves &amp; studio nights</div>
+
+    <div class="axis-label" style="left: 56px; top: 1592px;">band iv · archive metrics, cross-thread anomalies &amp; denmark work background</div>
+  </div>
+</div>
+
+<!-- Analytical Index & Metrics Summary View -->
+<div id="index-view">
+  <div class="index-container">
+    <div class="index-section">
+      <h2>01 · Archive Quantitative Summary</h2>
+      <p>
+        Comprehensive synthesis of the <strong>ARXIU DIGITAL</strong> dataset spanning 12/02/2025 to 08/12/2026 across 13 chat export segments and handwritten/typed research notes centered on primary participant <strong>alba</strong> (albaperezvalls911@gmail.com).
+      </p>
+      <div class="metrics-grid">
+        <div class="metric-line"><span>parsed timestamped entries</span><span>954</span></div>
+        <div class="metric-line"><span>omitted media placeholders</span><span>552 (57.9%)</span></div>
+        <div class="metric-line"><span>textual / system entries</span><span>402 (42.1%)</span></div>
+        <div class="metric-line"><span>personal &amp; research threads</span><span>10 of 14 sources</span></div>
+        <div class="metric-line"><span>deleted messages</span><span>23 (2.4%)</span></div>
+        <div class="metric-line"><span>edited messages</span><span>11 (1.2%)</span></div>
+        <div class="metric-line"><span>top personal media dump</span><span>116 items in 1 day (iri)</span></div>
+        <div class="metric-line"><span>peak monthly volume</span><span>Aug 2026 (181 msgs)</span></div>
+      </div>
+    </div>
+
+    <div class="index-section">
+      <h2>02 · Top Contributors &amp; Channel Breakdown</h2>
+      <table class="minimal-table" id="contributorsTable">
+        <thead>
+          <tr>
+            <th>contributor / entity</th>
+            <th>role / domain</th>
+            <th>entries</th>
+            <th>share</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="index-section">
+      <h2>03 · Source Segments &amp; Chronological Windows</h2>
+      <table class="minimal-table" id="sourcesTable">
+        <thead>
+          <tr>
+            <th>thread / source</th>
+            <th>date span</th>
+            <th>entries</th>
+            <th>media omitted</th>
+            <th>classification</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="index-section">
+      <h2>04 · Extracted Entities, Quotes, Dates &amp; Anomalies Index (Click to Inspect)</h2>
+      <div class="index-item-list" id="allItemsList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ARCHIVE_DATA = [
+  // =========================================================================
+  // PERSONAL / FRIENDS / FAMILY / PARTNER (personal) — Expanded & Central
+  // =========================================================================
+  {
+    id: "p-01",
+    label: "iri · 145 entries (77.2% omitted photos & videos)",
+    theme: "personal",
+    year: "2025",
+    date: "01/11/2025 – 04/07/2026",
+    source: "Direct Message (iri)",
+    freq: "145+ entries (116 in single day 1/11/25)",
+    context: "Closest personal friendship thread in Catalan; includes a 94-media burst sent by alba in 31 minutes on 2/11/25, Zurich museum/roaming chat, sushi night, and paragliding.",
+    quote: "3/7/26–4/7/26: 'he pillat un altre cop el fong' · 'avui em tiro amb parapent'"
+  },
+  {
+    id: "p-02",
+    label: "avui em tiro amb parapent",
+    theme: "personal",
+    year: "2026",
+    date: "04/07/2026",
+    source: "Direct Message (iri)",
+    freq: "1 message",
+    context: "Spontaneous summer adventure update sent to iri right after finishing Denmark work.",
+    quote: "4/7/26 - alba: avui em tiro amb parapent"
+  },
+  {
+    id: "p-03",
+    label: "he pillat un altre cop el fong",
+    theme: "personal",
+    year: "2026",
+    date: "03/07/2026",
+    source: "Direct Message (iri)",
+    freq: "1 message",
+    context: "Candid health update shared in Catalan between close friends.",
+    quote: "3/7/26 - he pillat un altre cop el fong"
+  },
+  {
+    id: "p-04",
+    label: "Zurich museum & roaming silence",
+    theme: "personal",
+    year: "2025",
+    date: "Nov 2025",
+    source: "Direct Message (iri)",
+    freq: "12 messages",
+    context: "Travel coordination in Switzerland where international roaming fees restricted live messaging during museum visits.",
+    quote: "Zurich trip notes: museum check-ins delayed by Swiss non-EU roaming limits."
+  },
+  {
+    id: "p-05",
+    label: "Mont novia · Estic molt desquiciada i cansada",
+    theme: "personal",
+    year: "2025",
+    date: "08/12/2025, 17:32",
+    source: "Direct Message (Mont novia)",
+    freq: "39+ entries across thread",
+    context: "Intimate creative & emotional support thread in Catalan during university deadlines, sound art, and sculpture critiques.",
+    quote: "8/12/25, 17:32 - Mont novia: Estic molt desquiciada i cansada"
+  },
+  {
+    id: "p-06",
+    label: "es veurà com el relleu (enquadernació sense cinta)",
+    theme: "personal",
+    year: "2025",
+    date: "Dec 2025",
+    source: "Direct Message (Mont novia)",
+    freq: "6 messages",
+    context: "Tactile bookbinding advice discussing exposed spine texture and relief when binding without cloth tape.",
+    quote: "Mont novia: sense cinta es veurà com el relleu"
+  },
+  {
+    id: "p-07",
+    label: "300 euros / quina puta barbaritat",
+    theme: "personal",
+    year: "2026",
+    date: "30/06/2026",
+    source: "Direct Message (Mont novia)",
+    freq: "2 messages",
+    context: "Shock reaction to an unexpected 250–300€ expense in late June 2026.",
+    quote: "30/6/26 - 300 euros / quina puta barbaritat"
+  },
+  {
+    id: "p-08",
+    label: "AI detector paradox: 100% humà en català vs 100% IA en castellà",
+    theme: "personal",
+    year: "2026",
+    date: "08/01/2026, 18:33",
+    source: "Direct Message (Mont novia)",
+    freq: "8 messages",
+    context: "Frustration over unreliable university AI detectors flagging Mont's own rewritten text as 100% AI in Spanish while scoring 100% human in Catalan.",
+    quote: "8/1/26, 18:33 - Mont novia: Flipo, si ho poso amb català posa 100% humà, ho poso en castellà i posa 100% ia\n8/1/26, 18:33 - Mont novia: Q els hi donguin pel cul tio"
+  },
+  {
+    id: "p-09",
+    label: "tio no put mes / quin estres lanto",
+    theme: "personal",
+    year: "2026",
+    date: "08/01/2026, 12:56–12:59",
+    source: "Direct Message (Mont novia)",
+    freq: "14 messages",
+    context: "Midnight deadline crunch (23:59 limit) writing project introductions and emailing professor Antonio (toniasensiofern@ub.edu).",
+    quote: "8/1/26, 12:56 - alba: tio no put mes\n8/1/26, 12:59 - alba: quin estres lanto"
+  },
+  {
+    id: "p-10",
+    label: "dani (+54 9 11 3118-5850) · sha casi ni se nota que sos argentino",
+    theme: "personal",
+    year: "2025",
+    date: "08/08/2025 – 09/08/2025",
+    source: "Direct Message (dani)",
+    freq: "51 entries (43 text, 8 media)",
+    context: "Playful cross-dialect banter (Catalan/Argentine Spanish) teasing Dani's voseo and Porteño accent.",
+    quote: "8/8/25 - alba: sha casi ni se nota que sos argentino"
+  },
+  {
+    id: "p-11",
+    label: "entrada de sobra pel concert (abans de les 18:00 amb Pablo i juli)",
+    theme: "personal",
+    year: "2025",
+    date: "08/08/2025",
+    source: "Direct Message (dani)",
+    freq: "10 messages",
+    context: "alba offers Dani a spare concert ticket with Pablo and juli, which Dani declines because he has a first in-person date that evening.",
+    quote: "dani: a esta chica recién la voy a conocer hoy en persona"
+  },
+  {
+    id: "p-12",
+    label: "roger dinamarca Barrera · ustedes traen berenjenas también?",
+    theme: "personal",
+    year: "2026",
+    date: "04/04/2026, 12:42–13:11",
+    source: "Direct Message (roger dinamarca Barrera)",
+    freq: "22 entries across April 2026",
+    context: "Coordinating a Saturday lunch (14:00–17:00) with Berta, Adolfo (writing his thesis after 18:00), and marcos; alba brings 3 aubergines.",
+    quote: "4/4/26, 12:42 - roger dinamarca Barrera: Alba! Una consulta … ustedes traen berenjenas también? O compramos todas de una vez?\n4/4/26, 13:11 - alba: sii traemos 3"
+  },
+  {
+    id: "p-13",
+    label: "Adolfo · tesis a partir de las 6 pm",
+    theme: "personal",
+    year: "2026",
+    date: "03/04/2026, 17:47",
+    source: "Direct Message (roger dinamarca Barrera)",
+    freq: "1 mention",
+    context: "Reason why the friend group shifted their gathering from dinner to a 14:00–17:00 lunch.",
+    quote: "3/4/26, 17:47 - roger dinamarca Barrera: así compartartimos con Berta … además Adolfo creo que estará ocupado en su tesis por la noche a partir de las 6 pm"
+  },
+  {
+    id: "p-14",
+    label: "Oliver dinamarca · storing a sofa in trailer & vacuum loan",
+    theme: "personal",
+    year: "2025",
+    date: "03/07/2025 – 24/08/2025",
+    source: "Direct Message (Oliver dinamarca)",
+    freq: "4 entries",
+    context: "Domestic moving logistics in Denmark: alba introduces herself as 'Oriol's partner' to store a sofa in Oliver's trailer and later asks to borrow a vacuum.",
+    quote: "3/7/25 - Hi Oliver, I'm Oriol's partner, could we store a sofa in your trailer?\n24/8/25 - Could we borrow a vacuum?"
+  },
+  {
+    id: "p-15",
+    label: "oriol pixaportes · partner across territories",
+    theme: "personal",
+    year: "2025",
+    date: "03/07/2025 – 12/09/2025",
+    source: "Cross-thread (Oliver, Musa, Notebook)",
+    freq: "32+ mentions",
+    context: "Central relationship anchor referenced in housing logistics, morning commutes, and the notebook reflection on living together in Copenhagen.",
+    quote: "Notebook: 'a Copenhague vivint amb la meva parella' · Musa chat: 'Hi Musa, I'm Alba, Oriol's partner'"
+  },
+  {
+    id: "p-16",
+    label: "ruti & lareta · January visit plans after exams",
+    theme: "personal",
+    year: "2026",
+    date: "Oct – 08/12/2026",
+    source: "Direct Messages (ruti & lareta)",
+    freq: "14 entries in Dec 2026",
+    context: "End-of-year catch-ups with friends back home; lareta plans a January visit to Germany once university exams conclude.",
+    quote: "07/12/2026 – 08/12/2026: 14-message catch-up thread + January Germany trip planning."
+  },
+  {
+    id: "p-17",
+    label: "Three Selves: família / Copenhague amb parella / residència Berlín",
+    theme: "personal",
+    year: "2026",
+    date: "2026",
+    source: "Handwritten Notebook (p. 4)",
+    freq: "Core identity observation",
+    context: "Self-analysis of how space and relationships reshape behavior across her three living contexts.",
+    quote: "Jo sóc diferent a casa amb la família, a Copenhague vivint amb la meva parella, o a Berlín, en una residència estudiant."
+  },
+
+  // =========================================================================
+  // ARTISTIC RESEARCH / WAITING / CODE (art) — Expanded & Central
+  // =========================================================================
+  {
+    id: "a-01",
+    label: "WHILE I AM WAITING · Between two places and two dates",
+    theme: "art",
+    year: "2026",
+    date: "2026 (Berlin Residency)",
+    source: "Handwritten Notebook (Sources 1 & 3)",
+    freq: "4 handwritten pages (Catalan & English)",
+    context: "Project abstract framing waiting not as absence of life, but as an active medium recording everyday life in Berlin.",
+    quote: "\"Between two places and two dates I permanently inhabit waiting.\"\nI am not waiting instead of living, I am living while waiting."
+  },
+  {
+    id: "a-02",
+    label: "El cos és el lloc on l'obra passa",
+    theme: "art",
+    year: "2026",
+    date: "2026 (Berlin Notebook)",
+    source: "Handwritten Notebook (Source 1, p. 2)",
+    freq: "1 core thesis statement",
+    context: "Treats the physical body as the sole continuous site connecting the territories she inhabits and avoids.",
+    quote: "El cos apareix com l'única continuïtat física entre els dos territoris que evito. El cos és el lloc on l'obra passa."
+  },
+  {
+    id: "a-03",
+    label: "Aqui ———————— ALLÀ (spatial tension diagram)",
+    theme: "art",
+    year: "2026",
+    date: "2026 (Berlin Notebook)",
+    source: "Handwritten Notebook (Source 1, p. 1)",
+    freq: "Opening visual header",
+    context: "Hand-drawn horizontal axis separating physical presence ('Aqui') from ongoing parallel life elsewhere ('ALLÀ').",
+    quote: "el cos i l'espai\nAqui ———————— ALLÀ\nJo he decidit marxar, però alhora, visc sempre en una nostàlgia constant de tornar."
+  },
+  {
+    id: "a-04",
+    label: "FOMO: la vida (d'allà) continua en un altre espai sense mi",
+    theme: "art",
+    year: "2026",
+    date: "2026 (Berlin Notebook)",
+    source: "Handwritten Notebook (Source 1, p. 1)",
+    freq: "1 reflection",
+    context: "Describes geographical and temporal absence as watching relationships and spaces accumulate experiences without her.",
+    quote: "I mentre visc present en un lloc, la vida (d'allà) continua en un altre espai sense mi. crec que podria arribar-se a dir FOMO."
+  },
+  {
+    id: "a-05",
+    label: "Visc el present com a lloc de pas, no com a destinació, sinó trajecte",
+    theme: "art",
+    year: "2026",
+    date: "2026 (Berlin Notebook)",
+    source: "Handwritten Notebook (Source 1, p. 1)",
+    freq: "1 reflection",
+    context: "Defines migratory temporality as transit ('trajecte') rather than arrival.",
+    quote: "Visc el present com a lloc de pas, no com a una destinació, sinó com a un trajecte"
+  },
+  {
+    id: "a-06",
+    label: "l'única manera de no viure en la espera és desvincular el cos del espai?",
+    theme: "art",
+    year: "2026",
+    date: "2026 (Berlin Notebook)",
+    source: "Handwritten Notebook (Source 1, p. 2)",
+    freq: "Closing philosophical question",
+    context: "Concludes that the harder she tries to detach body from environment, the more evident their entanglement becomes.",
+    quote: "estic comode vivint permanentment en la espera? si no ho sóc / estic, l'única manera de no viure en la espera és desvincular el cos del espai?"
+  },
+  {
+    id: "a-07",
+    label: "Henri Bergson · concepte de la durada",
+    theme: "art",
+    year: "2026",
+    date: "2026 (Berlin Notebook)",
+    source: "Handwritten Notebook (Source 3, p. 1)",
+    freq: "Referent 1",
+    context: "Philosophical reference grounding lived, qualitative time against clock measurement.",
+    quote: "1. Henri Bergson (concepte de la durada)"
+  },
+  {
+    id: "a-08",
+    label: "Lisa Baraitser · Enduring Time (2017)",
+    theme: "art",
+    year: "2026",
+    date: "2026 (Berlin Notebook)",
+    source: "Handwritten Notebook (Source 3, p. 1)",
+    freq: "Referent 2",
+    context: "Theoretical framework on suspended, enduring, and non-linear temporalities.",
+    quote: "2. Lisa Baraitser: Enduring Time (2017)"
+  },
+  {
+    id: "a-09",
+    label: "Ghassan Hage · Waiting (2009)",
+    theme: "art",
+    year: "2026",
+    date: "2026 (Berlin Notebook)",
+    source: "Handwritten Notebook (Source 3, p. 1)",
+    freq: "Referent 3",
+    context: "Analyzes waiting as a social condition woven through everyday life rather than passive stillness.",
+    quote: "3. Ghassan Hage: Waiting (2009) — l'espera com a experiència que travessa la vida social i quotidiana"
+  },
+  {
+    id: "a-10",
+    label: "Es un cuc · Processing / p5.js face-tracking worm cursor",
+    theme: "art",
+    year: "2025",
+    date: "15/12/2025, 22:40–23:06",
+    source: "Direct Message (alba & Mont novia)",
+    freq: "52 messages",
+    context: "Remote late-night debugging of a Processing sketch on Mont's Asus TUF Gaming F16 where a tiny worm cursor tracks faces in photos.",
+    quote: "15/12/25, 22:58 - Mont novia: Es un cuc\n15/12/25, 22:59 - alba: prova de posar una cara el teu pare o qui sigui o una foto duna cara que ni hagin dues aviam que"
+  },
+  {
+    id: "a-11",
+    label: "noel amic marcusgaltus · Clawdbot / [xato] autonomous WhatsApp AI",
+    theme: "art",
+    year: "2026",
+    date: "25/02/2026 – 26/02/2026",
+    source: "Direct Message (noel amic marcusgaltus)",
+    freq: "28 messages",
+    context: "alba ('l'amiga d'en marc') explores Python scripting; Noel demonstrates his autonomous WhatsApp bot '[xato]' built with Playwright to generate La Salle PDFs.",
+    quote: "26/2/26, 16:14 - noel amic marcusgaltus: [xato]: Sí! Aquí estic 👋 Què necessites?\n26/2/26, 16:16 - noel amic marcusgaltus: ell solet"
+  },
+  {
+    id: "a-12",
+    label: "Raspberry Pi + Thermal Printer + Linux +250-page Catalan Manual",
+    theme: "art",
+    year: "2026",
+    date: "26/02/2026",
+    source: "Source 3 (Prompt Draft)",
+    freq: "1 architectural prompt",
+    context: "Detailed specification for a non-technical step-by-step Catalan guide covering hardware shopping list, Raspberry Pi setup, Linux terminal, and receipt/thermal printer code.",
+    quote: "llista compra + hardware (raspberry, etc.), com muntar la raspberry, com conectarla a un monitor i teclat per fer anar el linux, com conectar la impresora... +250 pagines. Ha d'estar en català."
+  },
+  {
+    id: "a-13",
+    label: "REGISTRE DE SEGUIMENT I ANALISI CONDUCTUAL · Python Tapo RTSP",
+    theme: "art",
+    year: "2026",
+    date: "13/05/2026, 10:28",
+    source: "Source 5 (Python Script)",
+    freq: "1 code snippet",
+    context: "OpenCV + FPDF behavioral surveillance script capturing RTSP video from a Tapo camera and generating automated Catalan Courier-font PDF reports.",
+    quote: "class InformePDF(FPDF): self.set_font('Courier', 'B', 12); self.cell(0, 10, 'REGISTRE DE SEGUIMENT I ANALISI CONDUCTUAL')"
+  },
+
+  // =========================================================================
+  // BERLIN / ERASMUS / SOCIAL (berlin) — Expanded
+  // =========================================================================
+  {
+    id: "b-01",
+    label: "raquel berlin · website prototype until 20:00 & London MA",
+    theme: "berlin",
+    year: "2026",
+    date: "31/10/2026 – 06/12/2026",
+    source: "Direct Message (raquel berlin)",
+    freq: "95+ entries",
+    context: "Close Erasmus companion in Berlin: coding website prototypes at the studio, navigating admission to a London MA without funds, and borrowing money (IBAN PT50003503960069854883007).",
+    quote: "17/11/26, 13:52 - raquel berlin: Because I really need to finish the prototype of the website and we have a class there until 20pm\n25/11/26: I got the entrance For the london MA that i applied And now I don have the money for it"
+  },
+  {
+    id: "b-02",
+    label: "Tomorrow after lunch im going out with freddie",
+    theme: "berlin",
+    year: "2026",
+    date: "17/11/2026, 13:58–18:23",
+    source: "Direct Message (raquel berlin)",
+    freq: "18 messages",
+    context: "Romantic tension with Freddie spotted by alba and Zofia at the studio, followed by bumping into him during a smoke break.",
+    quote: "17/11/26, 13:58 - raquel berlin: Tomorrow after lunch im going out with freddie 👀👀\n17/11/26, 18:23 - raquel berlin: I went for a smoke at my break At their studio He was there Was a surprise;)"
+  },
+  {
+    id: "b-03",
+    label: "we are in a rave · Halloween 31/10/26 (49 HD clips)",
+    theme: "berlin",
+    year: "2026",
+    date: "31/10/2026, 01:03–17:06",
+    source: "Direct Message (raquel berlin)",
+    freq: "68 entries in 16 hours",
+    context: "49 media files shared at 01:03–01:52 (asking 'uuu girl do you have this video in hd?') followed by afternoon rave updates.",
+    quote: "31/10/26, 1:38 - alba: uuu girl do you have this video in hd?\n31/10/26, 17:04 - alba: we are in a rave"
+  },
+  {
+    id: "b-04",
+    label: "zofia erasmus berlin · 'pumpkin gate' & flea market trip",
+    theme: "berlin",
+    year: "2026",
+    date: "Oct – Nov 2026",
+    source: "Berlin Student Chat & raquel berlin",
+    freq: "Recurring Oct–Nov 2026",
+    context: "Berlin student dorm politics ('pumpkin gate'), printmaking/etching & bookbinding classes, and a Saturday flea market / clothing swap at 13:00.",
+    quote: "17/11/26, 13:59 - raquel berlin: HAHAHAHA yesss zofia and i were talking about it"
+  },
+  {
+    id: "b-05",
+    label: "I left i runaway a bit early im coming home now",
+    theme: "berlin",
+    year: "2026",
+    date: "17/11/2026, 19:24–19:42",
+    source: "Direct Message (raquel berlin)",
+    freq: "4 messages",
+    context: "Evening university studio check-ins between classes in Berlin.",
+    quote: "17/11/26, 19:24 - alba: we are in uni now · are you in class?\n17/11/26, 19:42 - raquel berlin: Alooo · I left i runaway a bit early im coming home now"
+  },
+  {
+    id: "b-06",
+    label: "brunch -> dinner -> after the party (Berlin weekend rhythm)",
+    theme: "berlin",
+    year: "2026",
+    date: "31/10/2026, 17:05",
+    source: "Direct Message (raquel berlin)",
+    freq: "1 message",
+    context: "Captures the social tempo of Berlin student weekends.",
+    quote: "31/10/26, 17:05 - raquel berlin: I went for brunch with my friend was super chill now we are meeting later for dinner and after the party"
+  },
+
+  // =========================================================================
+  // DATES / METRICS / CROSS-ARCHIVE ANOMALIES (meta)
+  // =========================================================================
+  {
+    id: "m-01",
+    label: "57.9% Omitted Media (552 of 954 entries)",
+    theme: "meta",
+    year: "2025",
+    date: "2025–2026 Archive-Wide",
+    source: "Quantitative Audit (All Segments)",
+    freq: "552 placeholders",
+    context: "Majority of the archive consists of stripped visual memories—highest in Lorena dinamarca (80.8%) and iri (77.2%).",
+    quote: "<Fitxers multimèdia omesos> — 552 visual artifacts omitted from text export."
+  },
+  {
+    id: "m-02",
+    label: "Trilingual Code-Switching: Catalan / English / Spanish",
+    theme: "meta",
+    year: "2026",
+    date: "2025–2026 Archive-Wide",
+    source: "Linguistic Distribution Metric",
+    freq: "3 primary languages",
+    context: "Language maps directly onto social geography: Catalan for intimacy/art/family, English for Berlin/Denmark site ops, Spanish for Latin American & Spanish peers in Denmark.",
+    quote: "Catalan (iri, Mont, notebook) · English (Berlin, Musa, Flemming) · Spanish (dani, roger, Lorena)"
+  },
+  {
+    id: "m-03",
+    label: "Rotational Migration Arc: Spain ↔ Denmark ↔ Berlin",
+    theme: "meta",
+    year: "2025",
+    date: "03/07/2025 → 08/12/2026",
+    source: "Cross-Source Timeline",
+    freq: "4 geographic phases",
+    context: "Deployment I in Denmark (Jul–Sep 2025) → Barcelona/UB studio (Oct 2025–Jan 2026) → Deployment II & Summer 2026 in Denmark → Berlin Erasmus (Oct–Dec 2026).",
+    quote: "10/7/25 Denmark I · 12/9/25 Return · 21/1/26 Denmark II · 13/7/26 Summer Denmark · 31/10/26 Berlin"
+  },
+  {
+    id: "m-04",
+    label: "90-Day Disappearing Messages (Glyn & Miguel)",
+    theme: "meta",
+    year: "2026",
+    date: "16/07/2026 & 17/09/2026",
+    source: "Segments 6 & 7",
+    freq: "2 ephemeral threads",
+    context: "Auto-deletion timers explain why only 5 and 14 entries survived in those two Denmark threads.",
+    quote: "90-day disappearing message timer activated on 16/7/26 (Miguel dinamarca) and 17/9/26 (Glyn)."
+  },
+  {
+    id: "m-05",
+    label: "Truncated File Boundary · Ends mid-word 'boug'",
+    theme: "meta",
+    year: "2026",
+    date: "12/07/2026, 20:18",
+    source: "Mont novia (Segment 10)",
+    freq: "1 file artifact",
+    context: "Hard export cutoff preserved verbatim at the end of Segment 10.",
+    quote: "12/7/26, 20:18 - alba: boug [EOF]"
+  },
+  {
+    id: "m-06",
+    label: "Inventory & Arithmetic Anomalies (80 vs 73 water / 16 vs 14 FE)",
+    theme: "meta",
+    year: "2026",
+    date: "27/01/2026 & 13/08/2026",
+    source: "Team Tscherning Group",
+    freq: "2 log discrepancies",
+    context: "James corrected Anny's water count (73 received, not 80); Luci's edited FE report listed header 'Expired = 16' while sub-items summed to 14.",
+    quote: "27/1/26: 'Anny we received 73 yesterday, not 80' · 13/8/26: 'Expired = 16 (10 Dry powder, 3 Lithium, 1 Foam)'"
+  },
+
+  // =========================================================================
+  // DENMARK WORKPLACE / EHS OPS (work) — Concise Background Context
+  // =========================================================================
+  {
+    id: "w-01",
+    label: "Musa jefe cph · Safety induction, Planday & sick leave",
+    theme: "work",
+    year: "2025",
+    date: "07/07/2025 – 01/06/2026",
+    source: "Direct Message (Musa jefe cph)",
+    freq: "Direct management thread",
+    context: "Onboarding via Emmanuel (+45 91 73 65 26) before International House appointment, Planday shift scheduling, and June 2026 re-hire inquiry.",
+    quote: "7/7/25, 9:45 - alba: Hi Musa, I'm Alba, Oriol's partner, I’ll arrive around 10:10. Since I have to leave at 12:10 to go to International House..."
+  },
+  {
+    id: "w-02",
+    label: "haslundflemming feina · 05:19 absence & train delay",
+    theme: "work",
+    year: "2025",
+    date: "20/08/2025 – 30/09/2026",
+    source: "Direct Message (haslundflemming feina)",
+    freq: "15 entries",
+    context: "Early morning shift messages reporting severe menstrual pain absence (20/8/25) and train delay with Oriol (25/8/25).",
+    quote: "20/8/25, 05:19 - alba: Good morning Flemming, I won't be able to come to work today due to severe menstrual pain..."
+  },
+  {
+    id: "w-03",
+    label: "DAILY WATER REPORT · avg 30.65 bottles/day (120 storage)",
+    theme: "work",
+    year: "2026",
+    date: "05/09/2025 – 25/08/2026",
+    source: "Team Tscherning Group",
+    freq: "20+ parsed reports",
+    context: "Routine hydration logistics across PRO 1, PRO 2, CUB, and Building 50.3 (Dansk kildevand deliveries).",
+    quote: "*D A I L Y  W A T E R  R E P O R T* — WW: 31.1 RECEIVED: 110 USED: 34 STORAGE: 127/120"
+  },
+  {
+    id: "w-04",
+    label: "EHS Audits & Commendations · Exyte praise & DWEA inspection",
+    theme: "work",
+    year: "2026",
+    date: "05/02/2026 – 13/08/2026",
+    source: "Team Tscherning Group",
+    freq: "3 key milestones",
+    context: "Company of the Month award (5/2/26), DWEA regulatory site visit (5/8/26), and Exyte Head of EHS praising first aid station upkeep (13/8/26).",
+    quote: "Head of EHS Exyte praised you today. He has never seen a first aid station that wasn´t updated."
+  },
+  {
+    id: "w-05",
+    label: "PRO1 Zone Map & Fire Extinguisher Audit (88 active)",
+    theme: "work",
+    year: "2026",
+    date: "15/07/2026 – 04/09/2026",
+    source: "Team Tscherning & Source 10",
+    freq: "18 mapped zones",
+    context: "Spatial mapping of Tank Hall, WOC Central L1/L2, South Racetrack, and extinguisher stock across PRO 1/2.",
+    quote: "PRO1: GF AND FF · WOC (Central L1 ❗, Central L2, South Racetrack L1) · 2N FLOOR"
+  },
+  {
+    id: "w-06",
+    label: "Lorena dinamarca · 61-photo upload burst",
+    theme: "work",
+    year: "2025",
+    date: "08/07/2025 – 30/07/2025",
+    source: "Direct Message (Lorena dinamarca)",
+    freq: "78 entries (63 media omitted)",
+    context: "Spanish-language peer coordination in Denmark starting with 61 rapid photos on 8/7/25.",
+    quote: "08/07/2025, 09:56–11:24 — 61 consecutive <Fitxers multimèdia omesos> entries."
+  }
+];
+
+const CONTRIBUTORS = [
+  { name: "alba", role: "Primary Subject / Artist / Researcher / EHS", count: 318, share: "33.3%" },
+  { name: "iri", role: "Close Friend (Catalan · 116-item day)", count: 145, share: "15.2%" },
+  { name: "Anny feina", role: "Denmark EHS Colleague", count: 97, share: "10.2%" },
+  { name: "raquel berlin", role: "Berlin Erasmus Companion", count: 95, share: "10.0%" },
+  { name: "bruno", role: "Denmark EHS / FE Audits", count: 85, share: "8.9%" },
+  { name: "Lorena dinamarca", role: "Denmark Peer (Spanish)", count: 78, share: "8.2%" },
+  { name: "Edith trabajo H", role: "EHS Coordinator", count: 71, share: "7.4%" },
+  { name: "dani (+54 9 11 3118-5850)", role: "Argentine Friend (Banter & Concert)", count: 51, share: "5.3%" },
+  { name: "Mont novia", role: "Close Friend / Bookbinding & Code", count: 39, share: "4.1%" },
+  { name: "oriol pixaportes", role: "Partner & Co-worker", count: 32, share: "3.4%" }
+];
+
+const SOURCES_SUMMARY = [
+  { name: "iri", span: "01/11/25 – 04/07/26", total: 145, media: "112 (77.2%)", type: "Personal / Friendship" },
+  { name: "raquel berlin", span: "31/10/26 – 06/12/26", total: 95, media: "64 (67.4%)", type: "Berlin / Erasmus" },
+  { name: "+54 9 11 3118-5850 (dani)", span: "08/08/25 – 09/08/25", total: 51, media: "8 (15.7%)", type: "Personal / Social" },
+  { name: "Mont novia", span: "08/12/25 – 12/07/26", total: 39, media: "16 (41.0%)", type: "Personal / Studio" },
+  { name: "noel amic marcusgaltus ([xato])", span: "25/02/26 – 26/02/26", total: 28, media: "1 (3.6%)", type: "Coding / AI Bot" },
+  { name: "roger dinamarca Barrera", span: "01/04/26 – 14/04/26", total: 22, media: "8 (36.4%)", type: "Social / Denmark" },
+  { name: "ruti & lareta", span: "Oct – 08/12/26", total: 14, media: "10 (71.4%)", type: "Personal / Social" },
+  { name: "Oliver dinamarca", span: "03/07/25 – 24/08/25", total: 4, media: "0 (0.0%)", type: "Housing / Moving" },
+  { name: "Handwritten Notebook ('While I Am Waiting')", span: "2026 (Berlin)", total: "4 pp.", media: "Manuscript", type: "Artistic Research" },
+  { name: "Python Scripts (Tapo RTSP & Processing)", span: "Dec 2025 – May 2026", total: "2 scripts", media: "Code", type: "Creative Tech" },
+  { name: "NN25L_Team Safety / Team Tscherning", span: "12/02/25 – 31/08/26", total: 513, media: "311 (60.6%)", type: "Workplace / EHS Ops" },
+  { name: "Musa jefe cph & haslundflemming", span: "07/07/25 – 30/09/26", total: 25, media: "1 (4.0%)", type: "Workplace / Admin" }
+];
+
+// Deterministic spatial coordinates — Personal & Artistic Research placed prominently in initial viewport
+const COORDINATES = {
+  // Band I: Personal Life, Friendships & Relationships (visible immediately on open)
+  "p-15": [210, 135],  "p-14": [230, 215],  "p-10": [380, 290],  "p-11": [420, 365],
+  "p-01": [680, 165],  "p-04": [740, 245],  "p-05": [940, 145],  "p-06": [980, 225],
+  "p-09": [1030, 310], "p-08": [1120, 390], "p-12": [1520, 175], "p-13": [1590, 260],
+  "p-07": [1880, 210], "p-03": [1960, 295], "p-02": [2040, 375], "p-17": [2540, 180],
+  "p-16": [2780, 280],
+
+  // Band II: Artistic Research ("While I Am Waiting"), Philosophy & Code (visible immediately on open)
+  "a-10": [950, 650],  "a-11": [1690, 640], "a-12": [1740, 735], "a-13": [1980, 830],
+  "a-03": [2490, 625], "a-01": [2560, 705], "a-02": [2620, 785], "a-04": [2680, 865],
+  "a-05": [2740, 945], "a-06": [2800, 1015],"a-07": [2150, 660], "a-08": [2210, 740],
+  "a-09": [2270, 820],
+
+  // Band III: Berlin Erasmus Life, Dorm Anecdotes & Nightlife
+  "b-03": [2510, 1145], "b-06": [2590, 1230], "b-04": [2670, 1315],
+  "b-02": [2750, 1400], "b-05": [2830, 1475], "b-01": [2910, 1535],
+
+  // Band IV: Archive Metrics, Cross-Thread Anomalies & Denmark Background
+  "m-01": [240, 1650],  "m-03": [540, 1730],  "m-02": [1080, 1660],
+  "m-05": [1540, 1740], "m-04": [1920, 1660], "m-06": [2240, 1740],
+  "w-01": [260, 1850],  "w-02": [620, 1920],  "w-06": [960, 1850],
+  "w-03": [1460, 1920], "w-04": [1880, 1850], "w-05": [2320, 1920]
+};
+
+const canvas = document.getElementById("scatter-canvas");
+const viewport = document.getElementById("scatter-viewport");
+const marginalia = document.getElementById("marginalia");
+const searchInput = document.getElementById("searchInput");
+const themeFilter = document.getElementById("themeFilter");
+const yearFilter = document.getElementById("yearFilter");
+const matchCount = document.getElementById("matchCount");
+const btnFontToggle = document.getElementById("btnFontToggle");
+const btnReset = document.getElementById("btnReset");
+const btnViewToggle = document.getElementById("btnViewToggle");
+const indexView = document.getElementById("index-view");
+
+let selectedId = null;
+let isIndexView = false;
+let isCourier = false;
+
+function renderNodes() {
+  ARCHIVE_DATA.forEach((item) => {
+    const el = document.createElement("div");
+    el.className = "node";
+    el.dataset.id = item.id;
+    el.dataset.theme = item.theme;
+    el.dataset.year = item.year;
+    el.textContent = item.label;
+
+    const [x, y] = COORDINATES[item.id] || [300, 300];
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+
+    el.addEventListener("mouseenter", () => {
+      if (!selectedId) showMarginalia(item);
+    });
+
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (selectedId === item.id) {
+        selectedId = null;
+        el.classList.remove("selected");
+        marginalia.classList.remove("visible");
+      } else {
+        document.querySelectorAll(".node.selected").forEach(n => n.classList.remove("selected"));
+        selectedId = item.id;
+        el.classList.add("selected");
+        showMarginalia(item);
+      }
+    });
+
+    canvas.appendChild(el);
+  });
+}
+
+function showMarginalia(item) {
+  document.getElementById("mLabel").textContent = item.label;
+  document.getElementById("mDate").textContent = item.date;
+  document.getElementById("mSource").textContent = item.source;
+  document.getElementById("mTheme").textContent = item.theme;
+  document.getElementById("mFreq").textContent = item.freq;
+  document.getElementById("mContext").textContent = item.context;
+  document.getElementById("mQuote").textContent = item.quote;
+  marginalia.classList.add("visible");
+}
+
+document.getElementById("mClose").addEventListener("click", () => {
+  selectedId = null;
+  document.querySelectorAll(".node.selected").forEach(n => n.classList.remove("selected"));
+  marginalia.classList.remove("visible");
+});
+
+viewport.addEventListener("click", () => {
+  if (selectedId) {
+    selectedId = null;
+    document.querySelectorAll(".node.selected").forEach(n => n.classList.remove("selected"));
+    marginalia.classList.remove("visible");
+  }
+});
+
+function applyFilters() {
+  const q = searchInput.value.trim().toLowerCase();
+  const t = themeFilter.value;
+  const y = yearFilter.value;
+  let visibleCount = 0;
+
+  document.querySelectorAll(".node").forEach((el) => {
+    const item = ARCHIVE_DATA.find(d => d.id === el.dataset.id);
+    const hay = `${item.label} ${item.date} ${item.source} ${item.context} ${item.quote}`.toLowerCase();
+    const matchQ = !q || hay.includes(q);
+    const matchT = t === "all" || item.theme === t;
+    const matchY = y === "all" || item.year === y;
+
+    if (matchQ && matchT && matchY) {
+      el.classList.remove("dimmed");
+      visibleCount++;
+    } else {
+      el.classList.add("dimmed");
+    }
+  });
+
+  document.querySelectorAll(".index-item").forEach((el) => {
+    const item = ARCHIVE_DATA.find(d => d.id === el.dataset.id);
+    const hay = `${item.label} ${item.date} ${item.source} ${item.context} ${item.quote}`.toLowerCase();
+    const matchQ = !q || hay.includes(q);
+    const matchT = t === "all" || item.theme === t;
+    const matchY = y === "all" || item.year === y;
+    el.style.display = (matchQ && matchT && matchY) ? "block" : "none";
+  });
+
+  matchCount.textContent = `${visibleCount} / ${ARCHIVE_DATA.length} nodes`;
+}
+
+searchInput.addEventListener("input", applyFilters);
+themeFilter.addEventListener("change", applyFilters);
+yearFilter.addEventListener("change", applyFilters);
+
+btnFontToggle.addEventListener("click", () => {
+  isCourier = !isCourier;
+  document.body.classList.toggle("font-courier", isCourier);
+  document.body.classList.toggle("font-helvetica", !isCourier);
+  btnFontToggle.textContent = isCourier ? "font: courier" : "font: helvetica neue";
+});
+
+btnReset.addEventListener("click", () => {
+  searchInput.value = "";
+  themeFilter.value = "all";
+  yearFilter.value = "all";
+  applyFilters();
+});
+
+btnViewToggle.addEventListener("click", () => {
+  isIndexView = !isIndexView;
+  if (isIndexView) {
+    indexView.classList.add("active");
+    viewport.style.display = "none";
+    document.getElementById("legend").style.display = "none";
+    btnViewToggle.textContent = "spatial scatter view";
+    btnViewToggle.classList.add("active");
+  } else {
+    indexView.classList.remove("active");
+    viewport.style.display = "block";
+    document.getElementById("legend").style.display = "flex";
+    btnViewToggle.textContent = "analytical index / metrics";
+    btnViewToggle.classList.remove("active");
+  }
+});
+
+// Drag-to-pan on scatter viewport
+let isDragging = false, startX, startY, scrollLeft, scrollTop;
+viewport.addEventListener("mousedown", (e) => {
+  if (e.target.classList.contains("node")) return;
+  isDragging = true;
+  startX = e.pageX - viewport.offsetLeft;
+  startY = e.pageY - viewport.offsetTop;
+  scrollLeft = viewport.scrollLeft;
+  scrollTop = viewport.scrollTop;
+});
+window.addEventListener("mouseup", () => { isDragging = false; });
+viewport.addEventListener("mousemove", (e) => {
+  if (!isDragging) return;
+  e.preventDefault();
+  const x = e.pageX - viewport.offsetLeft;
+  const y = e.pageY - viewport.offsetTop;
+  viewport.scrollLeft = scrollLeft - (x - startX);
+  viewport.scrollTop = scrollTop - (y - startY);
+});
+
+// Populate Analytical Index View
+function buildIndexTables() {
+  const cBody = document.querySelector("#contributorsTable tbody");
+  CONTRIBUTORS.forEach(c => {
+    const tr = document.createElement("tr");
+    const barW = Math.round((c.count / 318) * 120);
+    tr.innerHTML = `
+      <td>${c.name}</td>
+      <td>${c.role}</td>
+      <td><span class="bar-inline" style="width:${barW}px"></span>${c.count}</td>
+      <td>${c.share}</td>
+    `;
+    cBody.appendChild(tr);
+  });
+
+  const sBody = document.querySelector("#sourcesTable tbody");
+  SOURCES_SUMMARY.forEach(s => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${s.name}</td>
+      <td>${s.span}</td>
+      <td>${s.total}</td>
+      <td>${s.media}</td>
+      <td>${s.type}</td>
+    `;
+    sBody.appendChild(tr);
+  });
+
+  const colorMap = {
+    personal: "var(--c-personal)",
+    berlin: "var(--c-berlin)",
+    art: "var(--c-art)",
+    meta: "var(--c-meta)",
+    work: "var(--c-work)"
+  };
+
+  const list = document.getElementById("allItemsList");
+  ARCHIVE_DATA.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "index-item";
+    div.dataset.id = item.id;
+    div.innerHTML = `<span class="tag-dot" style="background:${colorMap[item.theme]}"></span><strong>${item.label}</strong> <span style="color:var(--muted)">(${item.date})</span>`;
+    div.addEventListener("click", () => showMarginalia(item));
+    list.appendChild(div);
+  });
+}
+
+renderNodes();
+buildIndexTables();
+applyFilters();
+</script>
 </body>
 </html>
