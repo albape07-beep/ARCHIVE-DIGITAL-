@@ -3,16 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Digital Archive — Chat Curiosities &amp; Word Analysis</title>
+  <title>Digital Archive — Thematic Scatter &amp; Curiosities Canvas</title>
   <style>
     :root {
       --bg: #ffffff;
-      --surface: #f7f7f7;
-      --surface-alt: #efefef;
-      --text: #111111;
-      --muted: #555555;
-      --border: #d8d8d8;
-      --accent: #111111;
+      --ink: #141414;
+      --muted: #666666;
+      --faint: #e6e6e6;
+      --hairline: #d4d4d4;
+      --panel-bg: rgba(255, 255, 255, 0.96);
+
+      /* Subtle semantic text colors (uniform 12px font size throughout) */
+      --c-migration: #1f4e78;     /* Migration, Waiting & Berlin */
+      --c-finearts: #6b2d5c;      /* Fine Arts, Sculpture, Theater & Critique */
+      --c-digital: #1d5c46;       /* Digital Media, Code, AI & Authorship */
+      --c-personal: #7a4919;      /* Everyday Life, Friends, Dorms & Routines */
+      --c-logistics: #2f3e46;     /* Site Operations, Safety & Water Logs */
+      --c-meta: #4a4a4a;          /* Statistics, Cross-Chat Patterns & Metadata */
     }
 
     * {
@@ -23,830 +30,1082 @@
     body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      height: 100%;
       background-color: var(--bg);
-      color: var(--text);
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
       font-weight: 400;
-      line-height: 1.5;
+      font-size: 12px;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
 
-    a {
-      color: var(--text);
-    }
-
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 32px 24px 72px;
-    }
-
-    header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 24px;
-      margin-bottom: 32px;
-    }
-
-    .eyebrow {
+    /* Minimal floating control bar — top-left */
+    .floating-controls {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 40;
+      background: var(--panel-bg);
+      border: 1px solid var(--hairline);
+      padding: 8px 10px;
+      max-width: 540px;
       font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    h1 {
-      font-size: 32px;
       font-weight: 400;
-      margin: 0 0 10px;
-      letter-spacing: -0.01em;
     }
 
-    .subtitle {
-      font-size: 15px;
-      color: var(--muted);
-      max-width: 780px;
-      margin: 0 0 20px;
-    }
-
-    nav {
+    .controls-top {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
     }
 
-    .nav-btn {
+    .controls-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-input,
+    .ctrl-select,
+    .ctrl-btn {
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--ink);
       background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 13px;
+      border: 1px solid var(--hairline);
+      padding: 3px 7px;
+      height: 24px;
+      line-height: 1;
+    }
+
+    .ctrl-input {
+      width: 155px;
+    }
+
+    .ctrl-btn {
       cursor: pointer;
     }
 
-    .nav-btn.active {
-      background: var(--accent);
+    .ctrl-btn.active {
+      background: var(--ink);
       color: var(--bg);
-      border-color: var(--accent);
+      border-color: var(--ink);
     }
 
-    .section {
-      display: none;
-    }
-
-    .section.active {
-      display: block;
-    }
-
-    h2 {
-      font-size: 22px;
-      font-weight: 400;
-      margin: 0 0 8px;
-    }
-
-    .section-lead {
-      font-size: 14px;
-      color: var(--muted);
-      margin: 0 0 24px;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 36px;
-    }
-
-    .stat-box {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      padding: 16px;
-    }
-
-    .stat-num {
-      font-size: 24px;
-      margin-bottom: 4px;
-    }
-
-    .stat-label {
+    .legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--faint);
       font-size: 12px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
     }
 
-    .topic-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 20px;
-      margin-bottom: 40px;
+    .legend-item {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    .topic-card {
-      border: 1px solid var(--border);
-      padding: 20px;
-      background: var(--bg);
+    .legend-item.dimmed {
+      opacity: 0.25;
     }
 
-    .topic-header {
+    .swatch {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    /* Unobtrusive marginalia / metadata panel */
+    .marginalia-panel {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 45;
+      width: 340px;
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+      background: var(--panel-bg);
+      border: 1px solid var(--hairline);
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .marginalia-header {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-      margin-bottom: 14px;
+      border-bottom: 1px solid var(--faint);
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      color: var(--muted);
     }
 
-    .topic-title {
-      font-size: 16px;
-      margin: 0;
-    }
-
-    .topic-meta {
+    .marginalia-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
       font-size: 12px;
-      color: var(--muted);
-    }
-
-    .word-cloud-box {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .word-chip {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      padding: 4px 10px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .word-chip:hover,
-    .word-chip.selected {
-      background: var(--accent);
-      color: var(--bg);
-      border-color: var(--accent);
-    }
-
-    .topic-note {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .loose-panel {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      padding: 24px;
-      margin-bottom: 40px;
-    }
-
-    .loose-words {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 16px 0;
-    }
-
-    .loose-word {
-      border: 1px solid var(--border);
-      background: var(--bg);
-      padding: 5px 10px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .loose-word.selected {
-      background: var(--accent);
-      color: var(--bg);
-      border-color: var(--accent);
-    }
-
-    .inspector-box {
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
-      margin-top: 14px;
-      font-size: 13px;
-    }
-
-    .curiosities-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-    }
-
-    .curiosity-item {
-      border: 1px solid var(--border);
-      padding: 16px;
-      background: var(--bg);
-    }
-
-    .curiosity-tag {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .curiosity-title {
-      font-size: 15px;
-      margin: 0 0 8px;
-    }
-
-    .curiosity-desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-      align-items: center;
-    }
-
-    input[type="text"],
-    select {
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: 13px;
-      padding: 8px 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    input[type="text"] {
-      min-width: 240px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      margin-bottom: 24px;
-    }
-
-    th,
-    td {
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      text-align: left;
-      vertical-align: top;
-    }
-
-    th {
-      background: var(--surface);
       font-weight: 400;
-      text-transform: uppercase;
-      font-size: 11px;
-      letter-spacing: 0.05em;
+      cursor: pointer;
+      padding: 0 2px;
     }
 
-    .message-card {
-      border: 1px solid var(--border);
-      padding: 14px 16px;
-      margin-bottom: 10px;
-      background: var(--bg);
+    .meta-row {
+      margin-bottom: 5px;
+      word-break: break-word;
     }
 
-    .message-meta {
-      font-size: 12px;
+    .meta-label {
       color: var(--muted);
-      margin-bottom: 6px;
     }
 
-    .message-body {
-      font-size: 14px;
-      margin: 0;
+    .quote-block {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--faint);
+      color: var(--ink);
       white-space: pre-wrap;
     }
 
-    .lang-badge {
-      display: inline-block;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      padding: 1px 6px;
-      font-size: 11px;
-      text-transform: uppercase;
-      margin-left: 6px;
+    /* Expansive 2D Spatial Canvas */
+    .canvas-viewport {
+      width: 100%;
+      min-height: 100vh;
+      overflow: auto;
+      position: relative;
+      background: var(--bg);
     }
 
-    @media (max-width: 640px) {
-      h1 {
-        font-size: 26px;
-      }
-      .container {
-        padding: 20px 16px 56px;
-      }
+    .spatial-canvas {
+      position: relative;
+      width: 2480px;
+      height: 1760px;
+      background: var(--bg);
+    }
+
+    .cluster-anchor {
+      position: absolute;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--muted);
+      border-bottom: 1px solid var(--faint);
+      padding-bottom: 2px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .scatter-item {
+      position: absolute;
+      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.3;
+      cursor: pointer;
+      white-space: nowrap;
+      padding: 1px 3px;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .scatter-item.phrase-item {
+      white-space: normal;
+      max-width: 270px;
+    }
+
+    .scatter-item:hover,
+    .scatter-item.selected {
+      background-color: #f2f2f2;
+      outline: 1px solid var(--hairline);
+      z-index: 25;
+    }
+
+    .scatter-item.matched {
+      background-color: #fff8c5;
+      outline: 1px solid #c9b854;
+      z-index: 20;
+    }
+
+    .scatter-item.dimmed {
+      opacity: 0.14;
+    }
+
+    /* Theme text colors (uniform 12px size) */
+    .theme-migration { color: var(--c-migration); }
+    .theme-finearts  { color: var(--c-finearts); }
+    .theme-digital   { color: var(--c-digital); }
+    .theme-personal  { color: var(--c-personal); }
+    .theme-logistics { color: var(--c-logistics); }
+    .theme-meta      { color: var(--c-meta); }
+
+    /* Compact Analytical Index / Metrics Summary View */
+    .index-view {
+      display: none;
+      padding: 84px 24px 64px 24px;
+      max-width: 1180px;
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    .index-view.active {
+      display: block;
+    }
+
+    .canvas-viewport.hidden {
+      display: none;
+    }
+
+    .index-section {
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--faint);
+    }
+
+    .index-heading {
+      font-size: 12px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 0 0 10px 0;
+    }
+
+    .metrics-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 8px;
+    }
+
+    .compact-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .compact-list li {
+      padding: 4px 0;
+      border-bottom: 1px solid #f5f5f5;
+      cursor: pointer;
+    }
+
+    .compact-list li:hover {
+      background: #fafafa;
+    }
+
+    .muted-inline {
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="eyebrow">Digital Archive — Exploratory Analysis</div>
-      <h1>Chat Curiosities &amp; Word Analysis</h1>
-      <p class="subtitle">
-        Main view grouped by topic clusters, loose words, and chat curiosities. Non-Catalan messages appear in English, while Catalan messages remain untouched in their original Catalan. Contact names are normalized without emojis.
-      </p>
-      <nav aria-label="Primary sections">
-        <button class="nav-btn active" data-tab="overview">Overview &amp; Topics</button>
-        <button class="nav-btn" data-tab="contributors">Contributors</button>
-        <button class="nav-btn" data-tab="messages">Messages Log</button>
-      </nav>
-    </header>
-
-    <main>
-      <!-- MAIN PAGE: OVERVIEW, TOPIC CLUSTERS, LOOSE WORDS & CURIOSITIES -->
-      <section id="overview" class="section active">
-        <div class="stats-grid" id="statsGrid"></div>
-
-        <h2>Words Grouped by Topic</h2>
-        <p class="section-lead">
-          Words extracted across the archive threads (water reports, site safety &amp; logistics, art &amp; studio work, and personal chats), grouped into thematic clusters. Click any word to inspect its occurrences.
-        </p>
-        <div class="topic-grid" id="topicGrid"></div>
-
-        <div class="loose-panel">
-          <h2>Loose Words Pool</h2>
-          <p class="section-lead" style="margin-bottom: 12px;">
-            Individual tokens, room codes, abbreviations, and terms pulled from across the chats for quick inspection. Click any loose word to view matching messages.
-          </p>
-          <div class="loose-words" id="looseWordsContainer"></div>
-          <div class="inspector-box" id="wordInspector">
-            Select any topic word or loose word above to see where it appears in the archive.
-          </div>
-        </div>
-
-        <h2>Chat Curiosities &amp; Findings</h2>
-        <p class="section-lead">
-          Patterns, quirks, and details noticed across the recorded logs.
-        </p>
-        <div class="curiosities-list" id="curiositiesGrid"></div>
-      </section>
-
-      <!-- CONTRIBUTORS SECTION -->
-      <section id="contributors" class="section">
-        <h2>Contributors (No Emojis)</h2>
-        <p class="section-lead">
-          All contact labels cleaned of emojis and mapped to English role/context descriptions.
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th>Clean Contact Name</th>
-              <th>Raw Archive Label</th>
-              <th>Recorded Entries</th>
-              <th>Primary Context</th>
-            </tr>
-          </thead>
-          <tbody id="contributorsTableBody"></tbody>
-        </table>
-      </section>
-
-      <!-- MESSAGES LOG SECTION -->
-      <section id="messages" class="section">
-        <h2>Messages Log</h2>
-        <p class="section-lead">
-          Catalan messages are kept in Catalan; non-Catalan messages are shown in English.
-        </p>
-        <div class="controls-row">
-          <input type="text" id="searchInput" placeholder="Search words, dates, rooms, people..." />
-          <select id="personFilter">
-            <option value="ALL">All contacts</option>
-          </select>
-          <select id="langFilter">
-            <option value="ALL">All languages (EN + CA)</option>
-            <option value="EN">English (translated/original)</option>
-            <option value="CA">Catalan (untouched)</option>
-          </select>
-        </div>
-        <div id="messagesList"></div>
-      </section>
-    </main>
+  <!-- Subtle Floating Filter / Search & View Switcher (Top-Left) -->
+  <div class="floating-controls" id="floatingControls">
+    <div class="controls-top">
+      <input type="text" id="searchInput" class="ctrl-input" placeholder="Search word, quote, note..." aria-label="Search archive items" />
+      <select id="themeFilter" class="ctrl-select" aria-label="Filter by theme">
+        <option value="ALL">All themes</option>
+        <option value="migration">Migration &amp; Waiting</option>
+        <option value="finearts">Fine Arts &amp; Studio</option>
+        <option value="digital">Digital, Code &amp; AI</option>
+        <option value="personal">Everyday, Friends &amp; Dorms</option>
+        <option value="logistics">Site Ops &amp; Water Logs</option>
+        <option value="meta">Metrics &amp; Cross-Chat</option>
+      </select>
+      <select id="contactFilter" class="ctrl-select" aria-label="Filter by clean contact name">
+        <option value="ALL">All contacts</option>
+      </select>
+    </div>
+    <div class="controls-bottom">
+      <select id="sourceFilter" class="ctrl-select" aria-label="Filter by source">
+        <option value="ALL">All sources</option>
+      </select>
+      <select id="yearFilter" class="ctrl-select" aria-label="Filter by year">
+        <option value="ALL">All years</option>
+        <option value="2025">2025</option>
+        <option value="2026">2026</option>
+      </select>
+      <button type="button" id="viewCanvasBtn" class="ctrl-btn active">Thematic Scatter &amp; Curiosities Canvas</button>
+      <button type="button" id="viewIndexBtn" class="ctrl-btn">Analytical Index / Metrics Summary</button>
+      <button type="button" id="resetFiltersBtn" class="ctrl-btn">Reset</button>
+    </div>
+    <div class="legend-strip" id="legendStrip">
+      <span class="legend-item" data-theme="migration"><span class="swatch" style="background: var(--c-migration);"></span>Migration &amp; Waiting</span>
+      <span class="legend-item" data-theme="finearts"><span class="swatch" style="background: var(--c-finearts);"></span>Fine Arts &amp; Studio</span>
+      <span class="legend-item" data-theme="digital"><span class="swatch" style="background: var(--c-digital);"></span>Digital, Code &amp; AI</span>
+      <span class="legend-item" data-theme="personal"><span class="swatch" style="background: var(--c-personal);"></span>Everyday, Friends &amp; Dorms</span>
+      <span class="legend-item" data-theme="logistics"><span class="swatch" style="background: var(--c-logistics);"></span>Site Ops &amp; Water Logs</span>
+      <span class="legend-item" data-theme="meta"><span class="swatch" style="background: var(--c-meta);"></span>Metrics &amp; Cross-Chat</span>
+    </div>
   </div>
 
+  <!-- Unobtrusive Marginalia / Metadata Inspector Panel (Top-Right) -->
+  <aside class="marginalia-panel" id="marginaliaPanel" aria-live="polite">
+    <div class="marginalia-header">
+      <span>MARGINALIA / METADATA INSPECTOR</span>
+      <button type="button" class="marginalia-close" id="clearSelectionBtn" title="Reset selection">clear</button>
+    </div>
+    <div id="marginaliaContent">
+      <div class="meta-row"><span class="meta-label">Status:</span> Hover or click any scattered word, phrase, curiosity, or metric across the canvas to inspect full source metadata and verbatim text.</div>
+      <div class="meta-row"><span class="meta-label">Coverage:</span> All 11 archive sources [3]–[13] integrated across 6 thematic zones.</div>
+      <div class="meta-row"><span class="meta-label">Language rule:</span> Interface and analysis in English; Catalan messages/quotes kept verbatim in Catalan; emojis stripped from all contact names.</div>
+    </div>
+  </aside>
+
+  <!-- Expansive 2D Spatial Scatter & Curiosities Canvas -->
+  <main class="canvas-viewport" id="canvasViewport">
+    <div class="spatial-canvas" id="spatialCanvas"></div>
+  </main>
+
+  <!-- Compact Analytical Index / Metrics Summary View -->
+  <section class="index-view" id="indexView">
+    <div class="index-section">
+      <h2 class="index-heading">Dataset Metrics &amp; Cross-Source Overview</h2>
+      <div class="metrics-line" id="summaryMetrics"></div>
+    </div>
+    <div class="index-section">
+      <h2 class="index-heading">Source Inventory (All 11 Sources)</h2>
+      <ul class="compact-list" id="sourceSummaryList"></ul>
+    </div>
+    <div class="index-section">
+      <h2 class="index-heading">Curiosities &amp; Analytical Findings Index</h2>
+      <ul class="compact-list" id="curiositiesSummaryList"></ul>
+    </div>
+    <div class="index-section">
+      <h2 class="index-heading">Clean Contacts Index (Emojis Stripped)</h2>
+      <ul class="compact-list" id="contactsSummaryList"></ul>
+    </div>
+  </section>
+
   <script>
-    // Clean contact names strictly without emojis
-    const CONTACTS = [
-      { clean: "alba", raw: "alba", count: 318, context: "Site operations, art studio & personal chats" },
-      { clean: "Anny work", raw: "Anny feina", count: 97, context: "Daily water reports, safety & stock counts" },
-      { clean: "bruno", raw: "bruno", count: 85, context: "Fire extinguishers, water storage & room photos" },
-      { clean: "Edith work H", raw: "Edith trabajo H", count: 71, context: "Site coordination, EHS, packages & water tracking" },
-      { clean: "Luci cope work", raw: "Luci cope feina", count: 64, context: "Site photos, room plans & signage updates" },
-      { clean: "James work", raw: "James trabajo", count: 52, context: "Dispensers, electrical connections & site checks" },
-      { clean: "haslundflemming work", raw: "haslundflemming feina", count: 42, context: "Exit signs, fire extinguishers & EHS feedback" },
-      { clean: "iri", raw: "iri💗💗💗💗", count: 37, context: "Personal chat & media shares" },
-      { clean: "Lorena Denmark", raw: "Lorena dinamarca", count: 34, context: "Bio waste rooms & site media" },
-      { clean: "oriol pixaportes", raw: "oriol pixaportes ❤️", count: 32, context: "Water reports, stairs & building rooms" },
-      { clean: "Pachu work", raw: "Pachu trabajo", count: 2, context: "Daily bottle usage counts" },
-      { clean: "Mont girlfriend", raw: "Mont novia", count: 1, context: "Art projects, exhibitions & AI detector notes" },
-      { clean: "roger Denmark Barrera", raw: "roger dinamarca Barrera", count: 1, context: "Meals, schedules & group meetups" },
-      { clean: "teresa uni fine arts", raw: "teresa uni belles arts", count: 1, context: "Fine arts project titles & code notes" },
-      { clean: "laiieta muu", raw: "laiieta muu🫶🏻🫶🏻", count: 1, context: "Local events & group plans" },
-      { clean: "vicoLico", raw: "vicoLico", count: 1, context: "Instagram links & group banter" },
-      { clean: "lareta", raw: "lareta😽", count: 1, context: "Schedules & personal updates" },
-      { clean: "ona fine arts", raw: "ona belles arts", count: 1, context: "Fine arts photos, print tests & school shifts" },
-      { clean: "Site Contact +45 53 36 62 09", raw: "+45 53 36 62 09", count: 1, context: "Water deliveries & CUB 1st floor" },
-      { clean: "Site Contact +45 53 36 62 50", raw: "+45 53 36 62 50", count: 1, context: "Arrival times, delays & check-out reminders" },
-      { clean: "Site Contact +45 53 36 61 41", raw: "+45 53 36 61 41", count: 1, context: "Blue delivery container & site checks" }
-    ];
+    // Complete dataset synthesized across ALL uploaded sources [3] through [13].
+    // All contact names are clean plain text with emojis strictly removed.
+    // Catalan messages and quotes remain in Catalan; UI and analytical notes are in English.
 
-    // Messages dataset:
-    // - Non-Catalan messages are in English
-    // - Catalan messages are preserved untouched in Catalan
-    const MESSAGES = [
-      { id: 1, date: "23/7/25, 7:10", person: "Pachu work", lang: "EN", text: "We used 33 bottles of water 22/7/25" },
-      { id: 2, date: "23/7/25, 8:10", person: "Edith work H", lang: "EN", text: "Super! Thank you guys" },
-      { id: 3, date: "23/7/25, 8:10", person: "Edith work H", lang: "EN", text: "Great Alba!" },
-      { id: 4, date: "23/7/25, 8:11", person: "alba", lang: "EN", text: "I am searching but I can not find it" },
-      { id: 5, date: "23/7/25, 8:13", person: "alba", lang: "EN", text: "I have asked but nobody knows where it is (message edited)" },
-      { id: 6, date: "23/7/25, 8:19", person: "oriol pixaportes", lang: "EN", text: "It's by stair 4" },
-      { id: 7, date: "23/7/25, 8:22", person: "alba", lang: "EN", text: "I will go there now, on paper it says that it is supposed to be on stair 4, but it has always been on stair 2. I leave it there or I move it to stair 2?" },
-      { id: 8, date: "23/7/25, 9:29", person: "James work", lang: "EN", text: "Ok we'll fix it later" },
-      { id: 9, date: "23/7/25, 9:58", person: "Edith work H", lang: "EN", text: "Hi. Used Yesterday due the water situation in PRO1- basement." },
-      { id: 10, date: "23/7/25, 10:12", person: "oriol pixaportes", lang: "EN", text: "It's already done I forgot to take a picture but I'll pass by now and send it" },
-      { id: 11, date: "23/7/25, 10:16", person: "Edith work H", lang: "EN", text: "Thanks Oriol. I need documentation of all the new units asap" },
-      { id: 12, date: "23/7/25, 10:21", person: "Edith work H", lang: "EN", text: "oriol pixaportes & James work: has Securitas/ Gate3 a new Water dispenser? Need photo also!" },
-      { id: 13, date: "23/7/25, 10:22", person: "James work", lang: "EN", text: "Done" },
-      { id: 14, date: "23/7/25, 10:23", person: "James work", lang: "EN", text: "We'll do it asap" },
-      { id: 15, date: "23/7/25, 10:26", person: "Edith work H", lang: "EN", text: "James work: asap you can let's check together about the new areas we have to provide. We just got areas" },
-      { id: 16, date: "23/7/25, 10:30", person: "James work", lang: "EN", text: "Are you free for me to come now" },
-      { id: 17, date: "23/7/25, 11:55", person: "James work", lang: "EN", text: "It needs electrical connection" },
-      { id: 18, date: "23/7/25, 13:57", person: "Edith work H", lang: "EN", text: "Thanks J! Cian has instructed to move it. He will speak to K&L" },
-      { id: 19, date: "24/7/25, 8:22", person: "Edith work H", lang: "EN", text: "Good morning James work & Team Safety! After the priorities today. Bring Novo packages from the table to Novo container in 25E. I need a photo of every package! Let me know when done. At kl.14 Monday - Friday get the packages from Novo - to the Blue container. Starting today" },
-      { id: 20, date: "24/7/25, 8:26", person: "James work", lang: "EN", text: "Sure ma'am" },
-      { id: 21, date: "24/7/25, 12:31", person: "Edith work H", lang: "EN", text: "Thank you guys!" },
-      { id: 22, date: "24/7/25, 13:19", person: "Pachu work", lang: "EN", text: "We used 32 bottles of water 24/7/25" },
-      { id: 23, date: "21/8/25, 12:02", person: "Lorena Denmark", lang: "EN", text: "Bio waste Room number 25L02.S.007" },
-      { id: 24, date: "21/8/25, 13:49", person: "oriol pixaportes", lang: "EN", text: "21 water bottles used, 123 left WW34.4" },
-      { id: 25, date: "22/8/25, 7:38", person: "Edith work H", lang: "EN", text: "James work & oriol pixaportes: Good morning guys. Let me know when you are in CUB. NN will open the rums missing for us. Come with some of the FE. Thanks!!" },
-      { id: 26, date: "22/8/25, 9:47", person: "Edith work H", lang: "EN", text: "Thank you oriol pixaportes. Do you have the last ones from today?" },
-      { id: 27, date: "22/8/25, 9:48", person: "Edith work H", lang: "EN", text: "TOG BUSS / BUS-TRAIN. WW 36.2 RECEIVED: 0 USED: 35 STORAGE: (94/120)" },
-      { id: 28, date: "3/9/25, 13:36", person: "oriol pixaportes", lang: "EN", text: "DAILY WATER REPORT. WW 37.3 RECEIVED: 0 USED: 32 STORAGE: (55/120)" },
-      { id: 29, date: "11/9/25, 8:28", person: "Site Contact +45 53 36 62 09", lang: "EN", text: "Nr. 267-268-269" },
-      { id: 30, date: "11/9/25, 8:29", person: "Site Contact +45 53 36 62 09", lang: "EN", text: "Cub 1 floor" },
-      { id: 31, date: "11/9/25, 10:39", person: "Edith work H", lang: "EN", text: "alba ask James please." },
-      { id: 32, date: "11/9/25, 10:46", person: "Edith work H", lang: "EN", text: "Thank you oriol pixaportes - is this room also in CUB or PRO-1?" },
-      { id: 33, date: "11/9/25, 10:46", person: "oriol pixaportes", lang: "EN", text: "West Road" },
-      { id: 34, date: "11/9/25, 10:46", person: "oriol pixaportes", lang: "EN", text: "E house 1" },
-      { id: 35, date: "11/9/25, 11:02", person: "Edith work H", lang: "EN", text: "Thanks oriol pixaportes it is very important for us to keep track of them." },
-      { id: 36, date: "11/9/25, 14:36", person: "James work", lang: "EN", text: "I changed it earlier" },
-      { id: 37, date: "11/9/25, 14:41", person: "James work", lang: "EN", text: "It is the last building before the south gate, or first building from south gate, opposite pro 1" },
-      { id: 38, date: "11/9/25, 14:42", person: "James work", lang: "EN", text: "It is called the E house 1, transformer room" },
-      { id: 39, date: "12/9/25, 7:12", person: "oriol pixaportes", lang: "EN", text: "DAILY WATER REPORT. WW: 4.5 RECEIVED: 0 USED: 50 STORAGE: (42/120)" },
-      { id: 40, date: "26/1/26, 7:22", person: "Anny work", lang: "EN", text: "DAILY WATER REPORT. WW: 4.6 RECEIVED: 0 USED: 11 STORAGE: (31/120)" },
-      { id: 41, date: "26/1/26, 8:13", person: "Site Contact +45 53 36 62 09", lang: "EN", text: "There come 80 water tomorrow" },
-      { id: 42, date: "26/1/26, 10:22", person: "haslundflemming work", lang: "EN", text: "Check south end of spine for exit signs" },
-      { id: 43, date: "26/1/26, 10:25", person: "alba", lang: "EN", text: "it is used or just open?" },
-      { id: 44, date: "26/1/26, 11:00", person: "James work", lang: "EN", text: "Fixed" },
-      { id: 45, date: "27/1/26, 6:29", person: "Edith work H", lang: "EN", text: "Anny work & James work please, can we also have the photos of the EHS No.? Thank you." },
-      { id: 46, date: "27/1/26, 6:55", person: "James work", lang: "EN", text: "I'll do that asap" },
-      { id: 47, date: "27/1/26, 7:48", person: "Anny work", lang: "EN", text: "About this I need 14 copies of each to finish" },
-      { id: 48, date: "27/1/26, 7:54", person: "Anny work", lang: "EN", text: "DAILY WATER REPORT. WW: 5.1 RECEIVED: 80 USED: 31 STORAGE: (80/120)" },
-      { id: 49, date: "27/1/26, 8:11", person: "James work", lang: "EN", text: "Anny we received 73 yesterday, not 80" },
-      { id: 50, date: "27/1/26, 12:49", person: "bruno", lang: "EN", text: "This one is broken" },
-      { id: 51, date: "27/1/26, 14:41", person: "Anny work", lang: "EN", text: "DAILY WATER REPORT. WW: 5.3 RECEIVED: 0 USED: 46 STORAGE: (13/120)" },
-      { id: 52, date: "29/1/26, 13:23", person: "James work", lang: "EN", text: "Has been removed from site" },
-      { id: 53, date: "29/1/26, 13:32", person: "Anny work", lang: "EN", text: "Hi Edith. We just checked in 25E and 25L and we don't have anything. (message edited)" },
-      { id: 54, date: "29/1/26, 13:42", person: "Anny work", lang: "EN", text: "DAILY WATER REPORT. WW: 5.5 RECEIVED: 0 USED: 21 STORAGE: (75/120)" },
-      { id: 55, date: "2/2/26, 7:27", person: "Anny work", lang: "EN", text: "DAILY WATER REPORT STORAGE: (31/120)" },
-      { id: 56, date: "2/2/26, 8:00", person: "Site Contact +45 53 36 62 09", lang: "EN", text: "I get 80 to tomorrow" },
-      { id: 57, date: "2/2/26, 11:49", person: "bruno", lang: "EN", text: "This room is 25L.02.5.020" },
-      { id: 58, date: "2/2/26, 11:49", person: "bruno", lang: "EN", text: "This one is 25L.02.5.021" },
-      { id: 59, date: "2/2/26, 12:20", person: "Edith work H", lang: "EN", text: "Hi James work come to the Office with Jihan, New colleague. He has a new instruction. Thank you!!" },
-      { id: 60, date: "2/2/26, 12:21", person: "Edith work H", lang: "EN", text: "After your break" },
-      { id: 61, date: "3/2/26, 8:26", person: "haslundflemming work", lang: "EN", text: "Water station 25, 50.2, is leaking" },
-      { id: 62, date: "3/2/26, 8:55", person: "Edith work H", lang: "EN", text: "bruno & James work" },
-      { id: 63, date: "3/2/26, 9:27", person: "James work", lang: "EN", text: "All will be fixed asap" },
-      { id: 64, date: "3/2/26, 9:36", person: "Edith work H", lang: "EN", text: "James work yes, take it easy. Walkways have to be in place first. So you know." },
-      { id: 65, date: "3/2/26, 9:45", person: "Anny work", lang: "EN", text: "Closed" },
-      { id: 66, date: "3/2/26, 13:03", person: "haslundflemming work", lang: "EN", text: "Escape route sign in the two Pits line 1 and 2 Basement is missing. Location (building & floor): PRO 1, Basement Line 1 and 2 PIT" },
-      { id: 67, date: "3/2/26, 13:04", person: "haslundflemming work", lang: "EN", text: "3 escape route signs are pointing towards staircase that is close with scaffolding with Flynn works. Location (building & floor): PRO 1, line 1 Basement Stair case 7" },
-      { id: 68, date: "4/2/26, 15:10", person: "Edith work H", lang: "EN", text: "bruno hi. Send the photos from CUB. Thanks!!" },
-      { id: 69, date: "5/2/26, 10:25", person: "Edith work H", lang: "EN", text: "bruno & alba please always specify AREA/ level and line. Are these WOC Pro1 or Warehouse? PRO-01 Line 1 or 2? Need these to report back. Thank you guys" },
-      { id: 70, date: "16/7/26, 11:27", person: "haslundflemming work", lang: "EN", text: "I have the papers on where to change the FE at my office" },
-      { id: 71, date: "16/7/26, 12:56", person: "haslundflemming work", lang: "EN", text: "when do you want water again?" },
-      { id: 72, date: "16/7/26, 13:04", person: "Anny work", lang: "EN", text: "Wednesday" },
-      { id: 73, date: "17/7/26, 9:00", person: "haslundflemming work", lang: "EN", text: "James work after the break I need you at the office" },
-      { id: 74, date: "17/7/26, 9:41", person: "Anny work", lang: "EN", text: "48 bottles of uvex solution arrived, textilplaster and plaster dispensers still haven't arrived." },
-      { id: 75, date: "17/7/26, 10:00", person: "haslundflemming work", lang: "EN", text: "I need someone to laminate some signs" },
-      { id: 76, date: "17/7/26, 10:02", person: "Anny work", lang: "EN", text: "DAILY WATER REPORT. WW: 32.2 RECEIVED: 0 USED: 32 STORAGE: 29/120" },
-      { id: 77, date: "5/8/26, 7:19", person: "bruno", lang: "EN", text: "Fire extinguisher 05/08/26. WW: 33.1 RECEIVED: 0 USED: 15 STORAGE: 43/120" },
-      { id: 78, date: "11/8/26, 11:29", person: "Site Contact +45 53 36 61 41", lang: "EN", text: "Please come to the blue delivery container alba, Luci cope work, James work, bruno" },
-      { id: 79, date: "11/8/26, 14:27", person: "Edith work H", lang: "EN", text: "Thank you guys" },
-      { id: 80, date: "12/8/26, 7:31", person: "Edith work H", lang: "EN", text: "Luci cope work please update the plans on all the WBM Rooms this morning as first priority James work" },
-      { id: 81, date: "12/8/26, 9:05", person: "haslundflemming work", lang: "EN", text: "goodmorning, I need a stock count on all the FE no later than 1030" },
-      { id: 82, date: "12/8/26, 9:16", person: "James work", lang: "EN", text: "They are not ours" },
-      { id: 83, date: "12/8/26, 10:15", person: "bruno", lang: "EN", text: "Fire extinguisher 12/08/26. WW: 33.4 RECEIVED: 0 USED: 17 STORAGE: 98/120" },
-      { id: 84, date: "13/8/26, 9:50", person: "James work", lang: "EN", text: "It's not ours, if we take it who pays the money to dispose of it?, I can take it if you want of course, but falck will send bill when taking them away" },
-      { id: 85, date: "13/8/26, 12:54", person: "haslundflemming work", lang: "EN", text: "Head of EHS Exyte praised you today. He has never seen a first aid station that wasn't updated. Good work." },
-      { id: 86, date: "14/8/26, 8:18", person: "Edith work H", lang: "EN", text: "James work Can anyone bring the last Coffee Machine to B02? Anny work, Luci cope work, alba Send feedback. Thank you." },
-      { id: 87, date: "14/8/26, 9:56", person: "Edith work H", lang: "EN", text: "Thanks James." },
-      { id: 88, date: "14/8/26, 11:29", person: "Edith work H", lang: "EN", text: "Thanks Anny work Stop by whenever you have a chance. Thanks" },
-      { id: 89, date: "14/8/26, 11:50", person: "Anny work", lang: "EN", text: "DAILY WATER REPORT. WW: 34.2 RECEIVED: 0 USED: 32 STORAGE: 102/120" },
-      { id: 90, date: "18/8/26, 10:53", person: "Edith work H", lang: "EN", text: "By law is not allowed to use stairs, staircases for keeping any Equipment." },
-      { id: 91, date: "18/8/26, 10:53", person: "Edith work H", lang: "EN", text: "Any other good spot for it? James work" },
-      { id: 92, date: "18/8/26, 14:47", person: "Edith work H", lang: "EN", text: "Thanks bruno. List is uptodate also :)" },
-      { id: 93, date: "18/8/26, 14:48", person: "bruno", lang: "EN", text: "Perfect" },
-      { id: 94, date: "19/8/26, 10:09", person: "bruno", lang: "EN", text: "DAILY WATER REPORT. WW: 34.5 RECEIVED: 104 USED: 25 STORAGE: 122/122" },
-      { id: 95, date: "21/8/26, 11:51", person: "Edith work H", lang: "EN", text: "Dansk Kildevand is in the system for today." },
-      { id: 96, date: "21/8/26, 11:54", person: "Luci cope work", lang: "EN", text: "I don't remember, I was just taking a picture of the sign" },
-      { id: 97, date: "21/8/26, 12:02", person: "Edith work H", lang: "EN", text: "Hope he was not driving at the same time, otherwise he will put himself in trouble." },
-      { id: 98, date: "21/8/26, 12:07", person: "Luci cope work", lang: "EN", text: "No, I think the driver stopped so I could take the picture, but I was far away. (message edited)" },
-      { id: 99, date: "24/8/26, 10:57", person: "Anny work", lang: "EN", text: "TOTAL FIRE EXTINGUISHERS 24/08/26. WW: 35.4 RECEIVED: 0 USED: 13 STORAGE: 118/120" },
-      { id: 100, date: "27/8/26, 10:05", person: "Edith work H", lang: "EN", text: "alba which line in PRO1?" },
-      { id: 101, date: "27/8/26, 10:06", person: "alba", lang: "EN", text: "line 1, in level 3! (message edited)" },
-      { id: 102, date: "27/8/26, 11:11", person: "haslundflemming work", lang: "EN", text: "pls remove signs from 50.3 regarding not drinking the water. The water is safe. Don't give them anymore brickwater." },
-      { id: 103, date: "27/8/26, 11:12", person: "haslundflemming work", lang: "EN", text: "I have a package delivered from Postnord today." },
-      { id: 104, date: "27/8/26, 11:30", person: "bruno", lang: "EN", text: "Done. With Luci cope work & alba" },
-      { id: 105, date: "27/8/26, 13:29", person: "haslundflemming work", lang: "EN", text: "Was told today from another contractor at the safety meeting that the signage on site in general is very good" },
-      { id: 106, date: "27/8/26, 13:41", person: "Edith work H", lang: "EN", text: "Missing green light. I will report this. Thanks Luci cope work" },
-      { id: 107, date: "28/8/26, 9:43", person: "Edith work H", lang: "EN", text: "bruno please deliver 2 bottles of water to the station by Securitas/ CQV permits/ Exyte" },
-      { id: 108, date: "28/8/26, 9:47", person: "Edith work H", lang: "EN", text: "VERDIS - contact numbers. Flemming number is missing. Ask James when you can thank you." },
-      { id: 109, date: "28/8/26, 9:51", person: "Anny work", lang: "EN", text: "Fleming Verdis : +45 51 93 13 47" },
-      { id: 110, date: "28/8/26, 9:54", person: "Edith work H", lang: "EN", text: "Hi Team! 3 Oil Spill refills & 3 New yellow containers will arrive on Wednesday. The rest will be delivered later." },
-      { id: 111, date: "17/9/26, 6:32", person: "alba", lang: "EN", text: "Hi Glyn, I'm Alba! Today I'm going to be 10 minutes late because of a train delay. Also, I have a dentist appointment so I will leave at 13:30, I already talked with Musa. Sorry for the inconvenience :)" },
-      { id: 112, date: "17/9/26, 6:58", person: "Site Contact +45 53 36 62 50", lang: "EN", text: "Good morning Alba . that is okay . Thank you for the info." },
-      { id: 113, date: "17/9/26, 9:22", person: "alba", lang: "EN", text: "My appointment got changed right now one hour earlier, so I will be leaving at 12:30, sorry!!" },
-      { id: 114, date: "17/9/26, 10:03", person: "Site Contact +45 53 36 62 50", lang: "EN", text: "thats ok. just remeber to check out ." },
-
-      // Untouched Catalan messages
-      { id: 115, date: "3/10/25, 11:00", person: "Mont girlfriend", lang: "CA", text: "Ai cuca. Collooons. Segur q trobaràs una solució. Tu pots petita cuca. Jo tampoc he pensat res d'escultura per si et tranquilitza" },
-      { id: 116, date: "3/10/25, 11:09", person: "alba", lang: "CA", text: "MONT https://readymag.website/u3443254483/5709860/ DIGUEM SI HO POTS OBRIR segurament es veura raro desde el movil perque encara ho hauria de configurar" },
-      { id: 117, date: "3/10/25, 13:46", person: "alba", lang: "CA", text: "Podem recollir testimonis orals de persones LGTBI+, especialment aquelles que provenen d’entorns rurals o marginals, i transformar-los en jocs de llum i vibració dins de pantalles de vidre. Paral·lelament, podem incorporar pantalles d’argila generades amb intel·ligència artificial, que serveixin perquè les persones representin visualment allò que senten. Totes aquestes veus i expressions quedaran preservades en una memòria digital col·lectiva, que donarà continuïtat i permanència al projecte." },
-      { id: 118, date: "3/10/25, 13:49", person: "alba", lang: "CA", text: "materials: vidres i arcilla | llenguatge: art en espais naturals | cualidades: permanente y inmaterial | tema: lgtbi | lugar: bienal de venecia, pavello espanya | agencias: interactivo" },
-      { id: 119, date: "8/12/25, 11:01", person: "Mont girlfriend", lang: "CA", text: "I el text del fanal al final el posem o no" },
-      { id: 120, date: "8/12/25, 11:03", person: "alba", lang: "CA", text: "jo crec que podem cosir pero sera una feinada i pot ser que la liem" },
-      { id: 121, date: "8/12/25, 17:32", person: "Mont girlfriend", lang: "CA", text: "Estic molt desquiciada i cansada" },
-      { id: 122, date: "8/12/25, 17:33", person: "Mont girlfriend", lang: "CA", text: "Escultura igual. No tinc teles. No puc fotre res. Art sonor bé tinc la idea per demà i ja fotre qualsevol cosa" },
-      { id: 123, date: "5/1/26, 13:58", person: "Mont girlfriend", lang: "CA", text: "Li he posat un cursor. Juju" },
-      { id: 124, date: "5/1/26, 14:08", person: "teresa uni fine arts", lang: "CA", text: "Esclavitud. Queda guay no?" },
-      { id: 125, date: "5/1/26, 14:09", person: "alba", lang: "CA", text: "esclavitud digital? falta posar titol i nose si algo mes de portada, i fer bibliografia" },
-      { id: 126, date: "5/1/26, 14:11", person: "alba", lang: "CA", text: "a i voleu posar en el proces el codi que vam fer servir?? i aixi flipa?" },
-      { id: 127, date: "5/1/26, 14:28", person: "alba", lang: "CA", text: "codi supermegaultra informatic preparat per el desenvolupament hacker de la peca programadora" },
-      { id: 128, date: "8/1/26, 17:22", person: "Mont girlfriend", lang: "CA", text: "Has provat diferents detectors?" },
-      { id: 129, date: "8/1/26, 18:15", person: "Mont girlfriend", lang: "CA", text: "Tenía un 34% de ia deia, ho he canviat i ara UN PUTO 70" },
-      { id: 130, date: "8/1/26, 18:33", person: "Mont girlfriend", lang: "CA", text: "Flipo, si ho poso amb català posa 100% humà, ho poso en castellà i posa 100% ia" },
-      { id: 131, date: "9/1/26, 12:02", person: "Mont girlfriend", lang: "CA", text: "toniasensiofern@ub.edu" },
-      { id: 132, date: "2/7/26, 13:44", person: "alba", lang: "CA", text: "tu juro es passa que heavi 300 euros quina puta barbaritat" },
-      { id: 133, date: "5/1/26, 17:07", person: "laiieta muu", lang: "CA", text: "6:30 ANEM A LHERMITA A VEURE LA CAVALCADA DE REIS DE SANT JULIA DE VILATORTA!" },
-      { id: 134, date: "10/2/26, 7:41", person: "vicoLico", lang: "CA", text: "perq des q em van hackejar molta gent no m'accepta #vidadeobrero" },
-      { id: 135, date: "14/4/26, 13:34", person: "alba", lang: "CA", text: "les he invertit i poc mes. sobretot la de les 3. invertida i ja" },
-      { id: 136, date: "14/4/26, 13:35", person: "alba", lang: "CA", text: "jaa dema aviam que diu lester" },
-      { id: 137, date: "20/4/26, 12:38", person: "alba", lang: "CA", text: "i pels grans que acabin la activitat que tenien o que facin lo de linolium" }
-    ];
-
-    // Main page topic groups
-    const TOPIC_CLUSTERS = [
+    const ARCHIVE_ITEMS = [
+      // =========================================================================
+      // CLUSTER 1: MIGRATION, WAITING & BERLIN [Top-Left Zone: x 60..760, y 140..540]
+      // =========================================================================
       {
-        title: "Water & Daily Reports",
-        tag: "Logistics",
-        note: "Recurring WW (work week) storage snapshots, bottle usage tallies, leaking stations, and drinking water signs.",
-        words: ["water", "bottles", "storage", "received", "used", "WW", "dispenser", "leaking", "brickwater", "Kildevand"]
+        id: "mig-1", label: "Between two places and two dates I permanently inhabit waiting.", kind: "curiosity",
+        theme: "migration", x: 75, y: 155, phrase: true,
+        date: "Undated draft [4, 6]", source: "Source [4] & Source [6] — WHILE I AM WAITING",
+        contact: "alba", freq: 2,
+        context: "Opening epigraph framing the artistic project around ongoing displacement between Berlin and home.",
+        quote: "Between two places and two dates I permanently inhabit waiting."
       },
       {
-        title: "Site Safety, Fire & EHS",
-        tag: "Operations",
-        note: "Fire extinguisher stock counts, escape route signs, scaffolding blockages, first aid stations, and oil spills.",
-        words: ["extinguisher", "escape", "signage", "scaffolding", "EHS", "first aid", "containers", "refills", "laminate", "exit"]
+        id: "mig-2", label: "Ghassan Hage: Waiting (2009)", kind: "curiosity",
+        theme: "migration", x: 380, y: 150, phrase: false,
+        date: "Undated draft [4, 6]", source: "Source [4] & Source [6] — WHILE I AM WAITING",
+        contact: "alba", freq: 2,
+        context: "Theoretical anchor treating waiting as a social and everyday condition rather than a static pause.",
+        quote: "3. Ghassan Hage: Waiting (2009) — l'espera com a experiència que travessa la vida social i quotidiana, no només un moment concret en què ens quedem quiets esperant alguna cosa."
       },
       {
-        title: "Buildings, Stairs & Rooms",
-        tag: "Spatial Map",
-        note: "Frequent verification of room numbers, staircases, basements, gates, and warehouse/CUB locations.",
-        words: ["PRO1", "CUB", "25E", "25L", "stair", "basement", "gate", "warehouse", "spine", "transformer"]
+        id: "mig-3", label: "living while waiting", kind: "word",
+        theme: "migration", x: 585, y: 172, phrase: false,
+        date: "Undated draft [4, 6]", source: "Source [4] & Source [6]",
+        contact: "alba", freq: 2,
+        context: "Key conceptual distinction: inhabiting waiting inside daily life rather than putting life on hold.",
+        quote: "I am not waiting instead of living, I am living while waiting."
       },
       {
-        title: "Art Practice, Studio & AI",
-        tag: "Creative Archive",
-        note: "Exhibition spaces, tactile materials, sound/sculpture works, cursor experiments, and AI-detection checks.",
-        words: ["argila", "vidre", "cursor", "escultura", "detector", "bibliografia", "linolium", "invertit", "codi", "instal·lació"]
+        id: "mig-4", label: "migratory split", kind: "word",
+        theme: "migration", x: 90, y: 198, phrase: false,
+        date: "Undated draft [4, 6]", source: "Source [4] & Source [6]",
+        contact: "alba", freq: 2,
+        context: "Tension between physical presence in Berlin and emotional/mental ties elsewhere.",
+        quote: "This migratory split creates a condition in which physical presence and emotional belonging do not necessarily coincide."
       },
       {
-        title: "Time, Shifts & Deliveries",
-        tag: "Routines",
-        note: "Train delays, dentist appointments, break timings, package drop-offs, and check-out reminders.",
-        words: ["asap", "delay", "dentist", "packages", "container", "break", "tomorrow", "Wednesday", "kl.14", "check out"]
-      }
-    ];
-
-    // Extra loose words pulled from across the archive for the main page
-    const LOOSE_WORDS = [
-      "Novo", "Securitas", "Gate3", "K&L", "Flynn", "Exyte", "Verdis", "Falck", "Postnord",
-      "25L02.S.007", "25L.02.5.020", "25L.02.5.021", "50.2", "50.3", "B02", "uvex",
-      "cavalcada", "fanal", "cosir", "esclavitud", "hackejar", "vidadeobrero", "enquadernat", "fotogrames"
-    ];
-
-    // Curiosities & analysis cards for the main page
-    const CURIOSITIES = [
-      {
-        tag: "Water Accounting",
-        title: "Storage Caps Often Sit at 120",
-        desc: "Daily water reports repeatedly log storage out of 120 (such as 94/120, 55/120, 80/120, 118/120), with an occasional jump to 122/122 on WW 34.5."
+        id: "mig-5", label: "Que passa quan el futur condiciona la manera com vivim el present?", kind: "curiosity",
+        theme: "migration", x: 245, y: 205, phrase: true,
+        date: "Undated draft [4, 6]", source: "Source [4] & Source [6]",
+        contact: "alba", freq: 2,
+        context: "Handwritten question in Catalan probing how anticipated departure or future dates reshape present actions.",
+        quote: "Que passa quan el futur condiciona la manera com vivim el present?"
       },
       {
-        tag: "Order vs. Reality",
-        title: "Stair 4 on Paper, Stair 2 in Practice",
-        desc: "A unit listed on paper for stair 4 had long stayed by stair 2, highlighting how physical site habits diverge from paperwork."
+        id: "mig-6", label: "desdoblament migratori", kind: "word",
+        theme: "migration", x: 560, y: 215, phrase: false,
+        date: "11/10/26, 21:11", source: "Source [7] — Chat with Patricia (+34 605 68 75 38)",
+        contact: "alba", freq: 1,
+        context: "Catalan term used to describe living split across two places and timelines.",
+        quote: "estic fent un treball similar al teu, tractant el tema del desdoblament migratori"
       },
       {
-        tag: "Signage & Scaffolding",
-        title: "Escape Signs Pointing Into Scaffolding",
-        desc: "In PRO 1 line 1 basement stair 7, three escape route signs pointed toward a staircase closed by scaffolding and Flynn works."
+        id: "mig-7", label: "everyday actions list", kind: "word",
+        theme: "migration", x: 85, y: 245, phrase: false,
+        date: "Undated draft [4, 6]", source: "Source [4] & Source [6]",
+        contact: "alba", freq: 2,
+        context: "Methodological plan: logging ordinary acts—meeting, studying, working, cooking, discovering places, routines.",
+        quote: "Through a continuous list of everyday actions and experiences, I intend to document this period from the moment I became aware of this condition until my departure from Berlin."
       },
       {
-        tag: "AI Detection Paradox",
-        title: "Same Text, Wildly Different Scores",
-        desc: "Notes from 8/1/26 show a human-written draft jumping from 34% to 70% AI after edits, and reading 100% human in Catalan vs. 100% AI in Spanish."
+        id: "mig-8", label: "physical presence vs. belonging", kind: "curiosity",
+        theme: "migration", x: 255, y: 258, phrase: false,
+        date: "Undated draft [4, 6]", source: "Source [4] & Source [6]",
+        contact: "alba", freq: 2,
+        context: "Curiosity: routine life unfolds in Berlin while attention stays tethered to another place and time.",
+        quote: "I inhabit Berlin while remaining mentally and emotionally connected to somewhere else."
       },
       {
-        tag: "Stock Discrepancies",
-        title: "80 Expected vs. 73 Actually Received",
-        desc: "On 27/1/26, a report listed 80 received while a quick follow-up clarified that 73 had arrived the day before."
+        id: "mig-9", label: "Elena Codes", kind: "word",
+        theme: "migration", x: 485, y: 258, phrase: false,
+        date: "11/10/26, 21:15", source: "Source [7] — Patricia chat",
+        contact: "Patricia (+34 605 68 75 38)", freq: 1,
+        context: "Reference to a book of semi-poetry written during public transit journeys.",
+        quote: "Me acuerdo ahora de un libro de medio poesía de Elena Codes (escritos en el transporte público) con el que me identifiqué mucho"
       },
       {
-        tag: "Language Split",
-        title: "Work Logs in English, Studio & Friends in Catalan",
-        desc: "Site operations, water counts, and EHS updates are written in English, whereas studio brainstorming, art critiques, and personal chats stay in Catalan."
-      }
-    ];
+        id: "mig-10", label: "These Words Leaving My Body", kind: "word",
+        theme: "migration", x: 580, y: 278, phrase: false,
+        date: "11/10/26, 21:16", source: "Source [7] — Patricia chat",
+        contact: "Patricia (+34 605 68 75 38)", freq: 1,
+        context: "Book by Lourdes Hernández shared as a reflective referent on movement and inner voice.",
+        quote: "Otro fue el de These Words leaving my body, de Lourdes Hernández. Que tb se movía mucho"
+      },
+      {
+        id: "mig-11", label: "Lourdes Hernández", kind: "word",
+        theme: "migration", x: 95, y: 295, phrase: false,
+        date: "11/10/26, 21:16", source: "Source [7] — Patricia chat",
+        contact: "Patricia (+34 605 68 75 38)", freq: 1,
+        context: "Author mentioned alongside reflective writing and out-of-print book sharing.",
+        quote: "Otro fue el de These Words leaving my body, de Lourdes Hernández."
+      },
+      {
+        id: "mig-12", label: "fomo without being a fomo person", kind: "curiosity",
+        theme: "migration", x: 245, y: 305, phrase: true,
+        date: "11/10/26, 23:37", source: "Source [7] — Patricia chat",
+        contact: "Patricia (+34 605 68 75 38)", freq: 1,
+        context: "Paradox of feeling absent from events back home even without normally caring about missing out.",
+        quote: "Pero al volver te das cuenta de que no has estado ahí y te has perdido cosas, coincido mucho con ese fomo sin ser una persona fomera jajaja igual"
+      },
+      {
+        id: "mig-13", label: "duty to care for distant ties", kind: "curiosity",
+        theme: "migration", x: 515, y: 318, phrase: true,
+        date: "11/10/26, 23:42", source: "Source [7] — Patricia chat",
+        contact: "Patricia (+34 605 68 75 38)", freq: 1,
+        context: "Observation that the person who leaves often carries extra guilt and effort to maintain contact.",
+        quote: "Buah y un montón de culpa de que tienes que “cuidar” tus relaciones y mantener contacto — Parece que el que se va es el que tiene que hacer todo eso"
+      },
+      {
+        id: "mig-14", label: "acting in another language", kind: "curiosity",
+        theme: "migration", x: 95, y: 342, phrase: false,
+        date: "11/10/26, 23:45", source: "Source [7] — Patricia chat",
+        contact: "Patricia (+34 605 68 75 38)", freq: 1,
+        context: "Emigrating enables testing personality facets harder to shift inside long-established home roles.",
+        quote: "Hay que actuar un poco la gente que emigra tb siente que explora otras versiones de la personalidad y la identidad"
+      },
+      {
+        id: "mig-15", label: "Visions nomades", kind: "word",
+        theme: "migration", x: 295, y: 355, phrase: false,
+        date: "11/10/26, 23:41", source: "Source [7] — Patricia chat",
+        contact: "Patricia (+34 605 68 75 38)", freq: 1,
+        context: "Course/subject discussing performative works that record actions and movements.",
+        quote: "Ahora estoy haciendo Visions nomades y habla de todas estas obras así “performaticas” de registro de acciones, movimientos etc"
+      },
+      {
+        id: "mig-16", label: "Agnes Varda gleaners docu", kind: "word",
+        theme: "migration", x: 475, y: 368, phrase: false,
+        date: "14/10/26, 15:53", source: "Source [7] — Patricia chat",
+        contact: "Patricia (+34 605 68 75 38)", freq: 1,
+        context: "Les glaneurs et la glaneuse inspiring interest in collecting, vessels, and lost objects.",
+        quote: "Por cierto yo estoy viendo el docu de los espigadores y la espigadora (de Agnes Varda) porque creo que ahora me interesan cosas entorno al acto de recolectar, los recipientes, los objetos perdidos y temas así."
+      },
+      {
+        id: "mig-17", label: "deambular sin rumbo", kind: "word",
+        theme: "migration", x: 100, y: 392, phrase: false,
+        date: "15/4/26, 22:37", source: "Source [12] — Chat with mateo",
+        contact: "mateo", freq: 3,
+        context: "Aimless walking as a starting point when unsure how to begin an artistic or exploratory project.",
+        quote: "empieza por no hacer nada — sal a la calle — camina sin rumbo — ve a donde te lleven tus pies"
+      },
+      {
+        id: "mig-18", label: "Sophie Calle following strangers", kind: "curiosity",
+        theme: "migration", x: 270, y: 405, phrase: false,
+        date: "15/4/26, 22:33", source: "Source [12] — Chat with mateo",
+        contact: "mateo", freq: 2,
+        context: "Curiosity: discussing Sophie Calle's obsessive street/flight tracking and whether to start by wandering.",
+        quote: "sabes quien es sophie calle — pues ella siguió a un pavo random por la calle — hasta se monto a un vuelo para seguirlo"
+      },
+      {
+        id: "mig-19", label: "avantprojecte", kind: "word",
+        theme: "migration", x: 525, y: 412, phrase: false,
+        date: "14/10/26, 15:53", source: "Source [7] — Patricia chat",
+        contact: "Patricia (+34 605 68 75 38)", freq: 1,
+        context: "Preliminary project proposal stage prompting reflection on gathering and lost objects.",
+        quote: "ya presentamos avantprojecte así que tengo que decir algo"
+      },
+      {
+        id: "mig-20", label: "records everything while I wait", kind: "curiosity",
+        theme: "migration", x: 105, y: 440, phrase: true,
+        date: "Undated draft [4, 6]", source: "Source [4] & Source [6]",
+        contact: "alba", freq: 2,
+        context: "Core shift: recording what happens during waiting rather than waiting for a single outcome.",
+        quote: "Rather than documenting what I am waiting for, the work records everything that happens while I wait."
+      },
+      {
+        id: "mig-21", label: "libreta como tfg", kind: "word",
+        theme: "migration", x: 350, y: 452, phrase: false,
+        date: "11/10/26, 23:40", source: "Source [7] — Patricia chat",
+        contact: "Patricia (+34 605 68 75 38)", freq: 1,
+        context: "Using a notebook as a final degree project (TFG) format.",
+        quote: "Uf el tema de la libreta como tfg que envidia"
+      },
+      {
+        id: "mig-22", label: "gap year", kind: "word",
+        theme: "migration", x: 530, y: 458, phrase: false,
+        date: "15/4/26, 22:36", source: "Source [12] — Chat with mateo",
+        contact: "mateo", freq: 2,
+        context: "Post-graduation plans to travel and hit the road.",
+        quote: "yo me voy a tomar un gap year cuando termine la uni"
+      },
+      {
+        id: "mig-23", label: "Madrid without music", kind: "word",
+        theme: "migration", x: 115, y: 482, phrase: false,
+        date: "15/4/26, 22:38", source: "Source [12] — Chat with mateo",
+        contact: "mateo", freq: 1,
+        context: "Listening to city residents and tourists without headphones while wandering.",
+        quote: "me gusta perderme por madrid sin musica estar en mi cabeza y escuchar a los turistas y a la gente"
+      },
+      {
+        id: "mig-24", label: "esquilar ovejas en Escocia", kind: "curiosity",
+        theme: "migration", x: 320, y: 495, phrase: false,
+        date: "15/4/26, 22:27", source: "Source [12] — Chat with mateo",
+        contact: "mateo", freq: 2,
+        context: "Playful debate on whether sheep shearing in Scotland or potted plants fits a Fine Arts TFG.",
+        quote: "esquilar si — pero como tfg? — cual es tu equivalente de esquilar ovejas en escocia?"
+      },
 
-    let selectedWord = null;
+      // =========================================================================
+      // CLUSTER 2: FINE ARTS, SCULPTURE, THEATER & CRITIQUE [Top-Right: x 840..1620, y 140..540]
+      // =========================================================================
+      {
+        id: "art-1", label: "titella com a agent transformador de l'espai", kind: "curiosity",
+        theme: "finearts", x: 855, y: 155, phrase: true,
+        date: "5/6/26, 0:10", source: "Source [5] — Dkdkdk chat",
+        contact: "jusep uni belles arts", freq: 1,
+        context: "Abstract framing puppets and inhabited masks across seven creative stages from satire to poetic introspection.",
+        quote: "Aquest compendi d’obres recull el procés d'investigació plàstica, mecànica i performàtica al voltant del titella com a agent transformador de l'espai i dinamitzador de la memòria col·lectiva."
+      },
+      {
+        id: "art-2", label: "set estadis creatius", kind: "word",
+        theme: "finearts", x: 1255, y: 155, phrase: false,
+        date: "5/6/26, 0:10", source: "Source [5] — Dkdkdk chat",
+        contact: "jusep uni belles arts", freq: 1,
+        context: "Seven-stage arc moving from initial satire to final poetic introspection.",
+        quote: "A través de set estadis creatius —que van des de la sàtira inicial fins a la introspecció poètica final—, el projecte explora com l'artifici de la màscara habitada pot resoldre problemàtiques comunitàries..."
+      },
+      {
+        id: "art-3", label: "màscara habitada", kind: "word",
+        theme: "finearts", x: 1435, y: 175, phrase: false,
+        date: "5/6/26, 0:10", source: "Source [5] — Dkdkdk chat",
+        contact: "jusep uni belles arts", freq: 1,
+        context: "Mask device used to reclaim public/digital spaces and channel complex human emotions.",
+        quote: "l'artifici de la màscara habitada pot resoldre problemàtiques comunitàries, reclamar espais públics i digitals, i vehicular emocions humanes complexes."
+      },
+      {
+        id: "art-4", label: "Byung-Chul Han — Psychopolitics", kind: "word",
+        theme: "finearts", x: 865, y: 205, phrase: false,
+        date: "3/12/25, 10:42", source: "Source [8] — Group chat with Mont novia & teresa uni belles arts",
+        contact: "alba", freq: 1,
+        context: "Theoretical reading shared in the trio chat: Psychopolitics: Neoliberalism and New Technologies of Power.",
+        quote: "Byung-Chul Han - Psychopolitics: Neoliberalism and New Technologies of Power."
+      },
+      {
+        id: "art-5", label: "sobreabundància i desídia", kind: "curiosity",
+        theme: "finearts", x: 1165, y: 210, phrase: false,
+        date: "5/1/26, 12:48", source: "Source [8] — Trio chat",
+        contact: "teresa uni belles arts", freq: 1,
+        context: "Poetic text excerpt questioning whether to place it under 'process' or 'final work'.",
+        quote: "Hi ha dies en els que la sobreabundancia m'ofega. Detesto la sacietat constant. Voldria sentir gana i romandre en l'aborriment i la incomoditat, deixar-me portar per la corrent del silenci i de la ansestesia contra les sensacions."
+      },
+      {
+        id: "art-6", label: "fotogrames 12,7 x 18,8", kind: "curiosity",
+        theme: "finearts", x: 1385, y: 222, phrase: false,
+        date: "14/12/25, 22:14", source: "Source [10] — Chat with Mont novia",
+        contact: "Mont novia", freq: 1,
+        context: "Exact dimensions of photograms printed on vegetal paper and checked for upright vs. inverted orientation.",
+        quote: "Tia a quina mida has fet la impressió del paper vegetal pq el fotograma fa 12,7 X 18,8"
+      },
+      {
+        id: "art-7", label: "quadres de Dufy i bibliografia", kind: "curiosity",
+        theme: "finearts", x: 870, y: 255, phrase: false,
+        date: "13/12/25, 23:06", source: "Source [10] — Chat with Mont novia",
+        contact: "Mont novia", freq: 1,
+        context: "Checking bibliography references for Dufy paintings and rebuilding citations from scratch.",
+        quote: "Tia quin és el text d'on vas treure els quadres de dufy — Sort q he mirat bibliografia, pq et dóna les referències malament — N'estic fent una de nova"
+      },
+      {
+        id: "art-8", label: "Thoreau i Solnit", kind: "word",
+        theme: "finearts", x: 1125, y: 262, phrase: false,
+        date: "14/5/26, 19:08", source: "Source [10] — Chat with Mont novia",
+        contact: "Mont novia", freq: 1,
+        context: "Authors discussed while revising references and citations for a presentation script.",
+        quote: "Jo deia de treure — El se Thoreau — I posar alguna de les obres — O el de la solnit si pero l'altre no l'hem fet servir no?"
+      },
+      {
+        id: "art-9", label: "detector de plagi a la presentació", kind: "curiosity",
+        theme: "finearts", x: 1295, y: 272, phrase: true,
+        date: "15/5/26, 13:18", source: "Source [10] — Chat with Mont novia",
+        contact: "Mont novia", freq: 1,
+        context: "Checking whether text came from the web vs. chat after hearing a plagiarism detector was run on a presentation.",
+        quote: "Q a lo de la presentació la tia te posat un detector de plagi — el primer el vaig copiar de la web — i el segon si que es del char"
+      },
+      {
+        id: "art-10", label: "PDF i vídeo per conservar GIFs", kind: "curiosity",
+        theme: "finearts", x: 875, y: 305, phrase: false,
+        date: "15/5/26, 13:19", source: "Source [10] — Chat with Mont novia",
+        contact: "alba", freq: 1,
+        context: "Exporting both a PDF and a video version of a presentation so animated GIFs wouldn't freeze.",
+        quote: "perque hi havien gifts, llavors es un pdf i video de la presentacio por si aca — perque sino es veien els gifts parats"
+      },
+      {
+        id: "art-11", label: "entregar un treball per WhatsApp", kind: "curiosity",
+        theme: "finearts", x: 1155, y: 318, phrase: true,
+        date: "8/1/26, 12:30", source: "Source [9] — Fine arts group chat",
+        contact: "jusep uni belles arts", freq: 1,
+        context: "Reaction in the university group chat when discovering an assignment was submitted via WhatsApp.",
+        quote: "Sabeu per on he d’entregar el “treball” d’aquesta assignatura? — PER WHATSSAP — QUE COJONES — ES CONYA MALA AIXO"
+      },
+      {
+        id: "art-12", label: "oficina d'Erasmus desapareguda", kind: "curiosity",
+        theme: "finearts", x: 1385, y: 330, phrase: false,
+        date: "8/1/26, 12:41", source: "Source [9] — Fine arts group chat",
+        contact: "jusep uni belles arts", freq: 1,
+        context: "Running joke in the Fine Arts group chat about no one finding the Erasmus office.",
+        quote: "I la oficina de erasmus ha desaparegut — No la trobem — Ningu sap on esta"
+      },
+      {
+        id: "art-13", label: "no he suspès foto — un 6", kind: "curiosity",
+        theme: "finearts", x: 880, y: 355, phrase: false,
+        date: "9/6/26, 17:02", source: "Source [5] — Dkdkdk chat",
+        contact: "alba", freq: 1,
+        context: "Passing a photography grade with a 6 after relief over not failing.",
+        quote: "no he suspes foto — un 6 jijiji"
+      },
+      {
+        id: "art-14", label: "paper vegetal i acetat", kind: "word",
+        theme: "finearts", x: 1085, y: 365, phrase: false,
+        date: "14/12/25–15/12/25", source: "Source [10] — Chat with Mont novia",
+        contact: "Mont novia", freq: 2,
+        context: "Printmaking and assembly materials carried in envelopes and folders.",
+        quote: "Es l'envoltori blanc que tenies de l'acetat — bueno jo tb en tinc un a on porto el paper vegetal"
+      },
+      {
+        id: "art-15", label: "forats", kind: "word",
+        theme: "finearts", x: 1265, y: 368, phrase: false,
+        date: "14/12/25, 18:47", source: "Source [10] — Chat with Mont novia",
+        contact: "Mont novia", freq: 2,
+        context: "Perforating/punching holes in sheets or work pieces before submission.",
+        quote: "Despres faré lo dels forats"
+      },
+      {
+        id: "art-16", label: "projector i càmera", kind: "word",
+        theme: "finearts", x: 1360, y: 375, phrase: false,
+        date: "24/11/25, 13:53", source: "Source [8] — Trio chat",
+        contact: "alba", freq: 1,
+        context: "Motion-detection setup pairing a projector and camera for an interactive piece.",
+        quote: "i fer algo aixi? hi han programes que detecten el moviment, i es podria fer facil amb un projector i camera"
+      },
+      {
+        id: "art-17", label: "art sonor", kind: "word",
+        theme: "finearts", x: 885, y: 402, phrase: false,
+        date: "8/12/25, 17:33", source: "Source [10] — Chat with Mont novia",
+        contact: "Mont novia", freq: 1,
+        context: "Sound art pivot when sculpture lacked fabric/materials at the moment.",
+        quote: "Escultura igual. No tinc teles. No puc fotre res. Art sonor bé tinc la idea per demà i ja fotre qualsevol cosa"
+      },
+      {
+        id: "art-18", label: "què és allò que m'ha creat", kind: "curiosity",
+        theme: "finearts", x: 1020, y: 412, phrase: true,
+        date: "May 2026 [10]", source: "Source [10] — Mont novia chat",
+        contact: "alba", freq: 1,
+        context: "Closing reflection on questioning what shaped one's identity rather than giving a final answer.",
+        quote: "Finalment, l’obra no pretén respondre completament la pregunta de qui soc, sinó oferir un espai de reflexió des d’on qüestionar què és allò que m’ha creat."
+      },
+      {
+        id: "art-19", label: "fer lo de linòlium", kind: "word",
+        theme: "finearts", x: 1320, y: 418, phrase: false,
+        date: "20/4/26, 12:38", source: "Source [10] (prior context)",
+        contact: "alba", freq: 1,
+        context: "Linoleum activity planned for older participants or studio group.",
+        quote: "i pels grans que acabin la activitat que tenien o que facin lo de linolium"
+      },
+      {
+        id: "art-20", label: "segon quatri i matrícula", kind: "word",
+        theme: "finearts", x: 1475, y: 422, phrase: false,
+        date: "26/1/26, 9:58", source: "Source [9] — Fine arts group chat",
+        contact: "jusep uni belles arts", freq: 2,
+        context: "Coordinating second-term subjects and enrollment dates (February 9).",
+        quote: "quin dia comença el segon quatri? i quines assignatures feu? m'he de modificar la matricula"
+      },
+      {
+        id: "art-21", label: "remolatxa del dinar i pètals vermells", kind: "curiosity",
+        theme: "finearts", x: 890, y: 455, phrase: false,
+        date: "23/11/25, 10:19", source: "Source [8] — Trio chat",
+        contact: "alba", freq: 1,
+        context: "Poetic/fictional fragment shared as a 'random text' in the trio chat.",
+        quote: "i alla al bany amb la mare li preguntà pel vermell de l'aigua ella em respongue que era la remolatxa del dinar, suposo que massa innocent per saber que a les flors de llet neixen pètals vermells"
+      },
+      {
+        id: "art-22", label: "procés vs. obra final", kind: "word",
+        theme: "finearts", x: 1275, y: 465, phrase: false,
+        date: "5/1/26, 12:47", source: "Source [8] — Trio chat",
+        contact: "teresa uni belles arts", freq: 2,
+        context: "Recurring studio question on where poetic/research text belongs in an artistic portfolio.",
+        quote: "el text el poetic el poso a lo de proces o obra final? obra final millor no?"
+      },
 
-    function renderStats() {
-      const enCount = MESSAGES.filter(m => m.lang === "EN").length;
-      const caCount = MESSAGES.filter(m => m.lang === "CA").length;
-      const totalWords = TOPIC_CLUSTERS.reduce((acc, t) => acc + t.words.length, 0) + LOOSE_WORDS.length;
+      // =========================================================================
+      // CLUSTER 3: DIGITAL, CODE & AI [Middle-Left Zone: x 60..760, y 610..1040]
+      // =========================================================================
+      {
+        id: "dig-1", label: "detector d'IA: 34% a 70% i 100% català vs. 100% castellà", kind: "curiosity",
+        theme: "digital", x: 75, y: 625, phrase: true,
+        date: "8/1/26, 18:15–18:33", source: "Source [10] (prior context)",
+        contact: "Mont novia", freq: 2,
+        context: "Curiosity: AI detector score jumped from 34% to 70% after edits, and flipped between 100% human in Catalan and 100% AI in Spanish.",
+        quote: "Tenía un 34% de ia deia, ho he canviat i ara UN PUTO 70 — Flipo, si ho poso amb català posa 100% humà, ho poso en castellà i posa 100% ia"
+      },
+      {
+        id: "dig-2", label: "es del geminis", kind: "curiosity",
+        theme: "digital", x: 475, y: 632, phrase: false,
+        date: "5/6/26, 0:12", source: "Source [5] — Dkdkdk chat",
+        contact: "jusep uni belles arts", freq: 1,
+        context: "Candid admission that a polished seven-stage puppetry abstract came from Gemini rather than being written from scratch.",
+        quote: "no sembla meu — Perque ho dius — No es teu? — es del geminis — pero mola molt no?"
+      },
+      {
+        id: "dig-3", label: "Python i coses de codi", kind: "word",
+        theme: "digital", x: 80, y: 685, phrase: false,
+        date: "25/2/26, 20:29", source: "Source [13] — Chat with noel amic marcusgaltus",
+        contact: "noel amic marcusgaltus", freq: 1,
+        context: "Offer of help with Python and coding tasks via a tagged '[xato]' message.",
+        quote: "[xato]: Ei Alba! Clar que sí, cap problema! M'encanta ajudar amb Python i coses de codi."
+      },
+      {
+        id: "dig-4", label: "codi supermegaultra informàtic", kind: "curiosity",
+        theme: "digital", x: 265, y: 695, phrase: false,
+        date: "5/1/26, 14:28", source: "Source [10] (prior context)",
+        contact: "alba", freq: 1,
+        context: "Playful exaggeration of 'hacker' programming code for an artistic piece.",
+        quote: "codi supermegaultra informatic preparat per el desenvolupament hacker de la peca programadora"
+      },
+      {
+        id: "dig-5", label: "esclavitud digital", kind: "word",
+        theme: "digital", x: 525, y: 695, phrase: false,
+        date: "5/1/26, 14:08–14:09", source: "Source [10] (prior context)",
+        contact: "teresa uni belles arts", freq: 2,
+        context: "Brainstorming title/concept around 'esclavitud' / 'esclavitud digital' and including code in the process.",
+        quote: "Esclavitud. Queda guay no? — esclavitud digital? falta posar titol"
+      },
+      {
+        id: "dig-6", label: "m'he posat a programar", kind: "word",
+        theme: "digital", x: 85, y: 745, phrase: false,
+        date: "24/5/26, 22:07", source: "Source [10] — Chat with Mont novia",
+        contact: "alba", freq: 1,
+        context: "Self-described 'fada' (fairy) turning to programming during late-night creative work.",
+        quote: "esque bro — soc una fada — i mhe posat a programar"
+      },
+      {
+        id: "dig-7", label: "perq des q em van hackejar", kind: "curiosity",
+        theme: "digital", x: 265, y: 752, phrase: false,
+        date: "10/2/26, 7:41", source: "Source [10] (prior context)",
+        contact: "vicoLico", freq: 1,
+        context: "Social media account distrust after a past hack, tagged #vidadeobrero.",
+        quote: "perq des q em van hackejar molta gent no m'accepta #vidadeobrero"
+      },
+      {
+        id: "dig-8", label: "Readymag i Canva", kind: "word",
+        theme: "digital", x: 545, y: 752, phrase: false,
+        date: "3/10/25 & 4/1/26", source: "Source [8] & Source [10] (prior context)",
+        contact: "alba", freq: 2,
+        context: "Web and visual layout tools shared via links (readymag.website and canva.com).",
+        quote: "MONT https://readymag.website/u3443254483/5709860/ DIGUEM SI HO POTS OBRIR — link per el docu a canva"
+      },
+      {
+        id: "dig-9", label: "li he posat un cursor", kind: "word",
+        theme: "digital", x: 90, y: 802, phrase: false,
+        date: "5/1/26, 13:58", source: "Source [10] (prior context)",
+        contact: "Mont novia", freq: 1,
+        context: "Adding a custom cursor detail to a digital/web experiment.",
+        quote: "Li he posat un cursor. Juju"
+      },
+      {
+        id: "dig-10", label: "referents que em va dir el xat", kind: "curiosity",
+        theme: "digital", x: 265, y: 810, phrase: false,
+        date: "4/1/26, 18:23", source: "Source [8] — Trio chat",
+        contact: "alba", freq: 1,
+        context: "Using chat suggestions for visual references while keeping the option to swap them out.",
+        quote: "he posat dos referents q em va dir el xat pero podem canviarlos"
+      },
+      {
+        id: "dig-11", label: "pantalles d'argila amb IA", kind: "curiosity",
+        theme: "digital", x: 495, y: 815, phrase: false,
+        date: "3/10/25, 13:46", source: "Source [10] (prior context)",
+        contact: "alba", freq: 1,
+        context: "Combining oral LGTBI+ testimonies, glass light/vibration screens, and AI-generated clay screens.",
+        quote: "Podem recollir testimonis orals de persones LGTBI+... i transformar-los en jocs de llum i vibració dins de pantalles de vidre. Paral·lelament, podem incorporar pantalles d’argila generades amb intel·ligència artificial"
+      },
+      {
+        id: "dig-12", label: "enllaç no funciona", kind: "word",
+        theme: "digital", x: 95, y: 858, phrase: false,
+        date: "13/12/25, 23:25", source: "Source [10] — Chat with Mont novia",
+        contact: "alba", freq: 1,
+        context: "Broken link encountered while checking sources.",
+        quote: "en plan no funciona el lin"
+      },
+      {
+        id: "dig-13", label: "Instagram reel i Spotify track", kind: "word",
+        theme: "digital", x: 265, y: 865, phrase: false,
+        date: "10/6/26 & 22/5/26", source: "Source [5] & Source [10]",
+        contact: "Mont novia", freq: 2,
+        context: "Sharing short video reels and music tracks across conversations.",
+        quote: "https://www.instagram.com/reel/DZZxpeGgUes/ — https://open.spotify.com/track/5Ctzx0mMiUPAu9JqbAOY9n"
+      },
+      {
+        id: "dig-14", label: "missatges editats i eliminats", kind: "word",
+        theme: "digital", x: 490, y: 870, phrase: false,
+        date: "2025–2026", source: "Sources [3], [5], [7], [9], [10]",
+        contact: "Multiple contacts", freq: 12,
+        context: "Frequent presence of edited and deleted messages across both personal and work chats.",
+        quote: "Aquest missatge s'ha eliminat / <Aquest missatge s'ha editat>"
+      },
 
-      const stats = [
-        { label: "Total Logged Entries", value: MESSAGES.length },
-        { label: "Topic Clusters", value: TOPIC_CLUSTERS.length },
-        { label: "Indexed Words & Tags", value: totalWords },
-        { label: "English / Catalan Split", value: `${enCount} EN / ${caCount} CA` }
-      ];
+      // =========================================================================
+      // CLUSTER 4: EVERYDAY LIFE, FRIENDS & DORMS [Middle-Right: x 840..1620, y 610..1040]
+      // =========================================================================
+      {
+        id: "per-1", label: "dorms vs. uni i classes d'alemany", kind: "curiosity",
+        theme: "personal", x: 855, y: 625, phrase: false,
+        date: "26/10/26, 16:30–16:32", source: "Source [9] — Chat with raquel berlin",
+        contact: "alba", freq: 2,
+        context: "Coordinating whether to meet at dorms or university before German classes in Berlin.",
+        quote: "are you in the dorms?? to go to the german classees — Nooo in uni — Meet u theree:))"
+      },
+      {
+        id: "per-2", label: "yoga mat i pumpkin", kind: "word",
+        theme: "personal", x: 1185, y: 632, phrase: false,
+        date: "26/10/26, 9:32–9:49", source: "Source [9] — Chat with raquel berlin",
+        contact: "raquel berlin", freq: 2,
+        context: "Casual morning exchange about yoga sessions, a yoga mat, and a pumpkin.",
+        quote: "ohh thats greatt the yoga wentt welll — Ahhh the pumpkin — Whattttt another yoga mate"
+      },
+      {
+        id: "per-3", label: "Freddie i Zofia at the studio", kind: "curiosity",
+        theme: "personal", x: 1365, y: 642, phrase: false,
+        date: "17/11/26, 13:58–19:42", source: "Source [9] — Chat with raquel berlin",
+        contact: "raquel berlin", freq: 3,
+        context: "Studio life, prototype deadlines until 20:00, a break smoke, and plans to hang out after lunch.",
+        quote: "Because I really need to finish the prototype of the website and we have a class there until 20pm — Tomorrow after lunch im going out with freddie — zofia and i were talking about it"
+      },
+      {
+        id: "per-4", label: "cavalcada de Reis a Sant Julià de Vilatorta", kind: "curiosity",
+        theme: "personal", x: 860, y: 685, phrase: false,
+        date: "5/1/26, 17:07", source: "Source [10] (prior context)",
+        contact: "laiieta muu", freq: 1,
+        context: "Local Three Kings parade plan at 18:30 heading to l'Ermita in Sant Julià de Vilatorta.",
+        quote: "6:30 ANEM A LHERMITA A VEURE LA CAVALCADA DE REIS DE SANT JULIA DE VILATORTA!"
+      },
+      {
+        id: "per-5", label: "Sants i sopant sense mòbil", kind: "word",
+        theme: "personal", x: 1235, y: 695, phrase: false,
+        date: "14/12/25–15/12/25", source: "Source [10] — Chat with Mont novia",
+        contact: "alba", freq: 2,
+        context: "Arriving near Sants station and stepping away from the phone during dinner.",
+        quote: "Ai 30 a Sants, q va lentillo — perdo que estava sopant i no twnia el mòbil"
+      },
+      {
+        id: "per-6", label: "el gat i flexazos", kind: "curiosity",
+        theme: "personal", x: 1445, y: 702, phrase: false,
+        date: "13/12/25, 23:33–23:40", source: "Source [10] — Chat with Mont novia",
+        contact: "alba", freq: 2,
+        context: "Late-night banter involving a startled cat scare and 'flexazos' ignored for mental health.",
+        quote: "ainquin susto el gat — Lit em venen flexazos Pero els ignoro per la meva salut mental"
+      },
+      {
+        id: "per-7", label: "Marc i noel amic marcusgaltus", kind: "word",
+        theme: "personal", x: 865, y: 742, phrase: false,
+        date: "25/2/26, 20:26–20:27", source: "Source [13] — Chat with noel amic marcusgaltus",
+        contact: "alba", freq: 2,
+        context: "Introducing oneself through mutual friend Marc ('l'amiga d'en marc').",
+        quote: "hola noeel soc l'alba — l'amiga d'en marc — holaa que tal alba, com estas?"
+      },
+      {
+        id: "per-8", label: "300 euros i #cagada", kind: "curiosity",
+        theme: "personal", x: 1155, y: 752, phrase: false,
+        date: "2/7/26 & 24/5/26", source: "Source [10]",
+        contact: "alba", freq: 2,
+        context: "Exclamations over a 300-euro cost and pre-presentation nerves.",
+        quote: "tu juro es passa que heavi 300 euros quina puta barbaritat — #cagada somio amb això"
+      },
+      {
+        id: "per-9", label: "en pànic per entregar tard", kind: "curiosity",
+        theme: "personal", x: 1365, y: 760, phrase: false,
+        date: "5/6/26, 0:02–0:04", source: "Source [5] — Dkdkdk chat",
+        contact: "Mont novia", freq: 2,
+        context: "Checking if an assignment portal still allows late submission instead of panicking.",
+        quote: "Pots entregar ho encara q Ho facis tard? — I jo vaig entrar en panic — Només has de mirar la tasca si et deixa entregar encara"
+      },
+      {
+        id: "per-10", label: "empanadíssim", kind: "word",
+        theme: "personal", x: 870, y: 798, phrase: false,
+        date: "24/5/26, 21:01", source: "Source [10] — Chat with Mont novia",
+        contact: "Mont novia", freq: 1,
+        context: "Colloquial Catalan expression for zoning out / being spaced out.",
+        quote: "Empanadisim Heavi"
+      },
+      {
+        id: "per-11", label: "runaway early from class", kind: "word",
+        theme: "personal", x: 1050, y: 805, phrase: false,
+        date: "17/11/26, 19:42", source: "Source [9] — Chat with raquel berlin",
+        contact: "raquel berlin", freq: 1,
+        context: "Heading home early after class in Berlin.",
+        quote: "Alooo I left i runaway A bit early im coming home now"
+      },
+      {
+        id: "per-12", label: "cosir", kind: "word",
+        theme: "personal", x: 1325, y: 810, phrase: false,
+        date: "8/12/25, 11:03", source: "Source [10] (prior context)",
+        contact: "alba", freq: 1,
+        context: "Weighing whether sewing is worth the effort or risky to pull off.",
+        quote: "jo crec que podem cosir pero sera una feinada i pot ser que la liem"
+      },
 
-      document.getElementById("statsGrid").innerHTML = stats
-        .map(s => `
-          <div class="stat-box">
-            <div class="stat-num">${s.value}</div>
-            <div class="stat-label">${s.label}</div>
-          </div>
-        `)
-        .join("");
-    }
-
-    function renderTopics() {
-      const grid = document.getElementById("topicGrid");
-      grid.innerHTML = TOPIC_CLUSTERS.map(topic => `
-        <article class="topic-card">
-          <div class="topic-header">
-            <h3 class="topic-title">${topic.title}</h3>
-            <span class="topic-meta">${topic.tag}</span>
-          </div>
-          <div class="word-cloud-box">
-            ${topic.words.map(w => `
-              <button type="button" class="word-chip ${selectedWord === w ? "selected" : ""}" data-word="${w}">
-                ${w}
-              </button>
-            `).join("")}
-          </div>
-          <p class="topic-note">${topic.note}</p>
-        </article>
-      `).join("");
-    }
-
-    function renderLooseWords() {
-      const container = document.getElementById("looseWordsContainer");
-      container.innerHTML = LOOSE_WORDS.map(w => `
-        <button type="button" class="loose-word ${selectedWord === w ? "selected" : ""}" data-word="${w}">
-          ${w}
-        </button>
-      `).join("");
-    }
-
-    function inspectWord(word) {
-      selectedWord = word;
-      renderTopics();
-      renderLooseWords();
-
-      const needle = word.toLowerCase();
-      const matches = MESSAGES.filter(m =>
-        m.text.toLowerCase().includes(needle) || m.person.toLowerCase().includes(needle)
-      );
-
-      const inspector = document.getElementById("wordInspector");
-      if (!matches.length) {
-        inspector.innerHTML = `<strong>Word:</strong> "${word}" — indexed from archive files/notes; no exact text line match in the sampled log excerpt.`;
-        return;
-      }
-
-      inspector.innerHTML = `
-        <strong>Word:</strong> "${word}" (${matches.length} matching log${matches.length === 1 ? "" : "s"})
-        <ul style="margin: 8px 0 0; padding-left: 18px;">
-          ${matches.slice(0, 6).map(m => `
-            <li style="margin-bottom: 4px;">
-              <span style="color: var(--muted);">[${m.date} — ${m.person}]</span> ${m.text}
-            </li>
-          `).join("")}
-        </ul>
-      `;
-    }
-
-    function renderCuriosities() {
-      document.getElementById("curiositiesGrid").innerHTML = CURIOSITIES.map(c => `
-        <article class="curiosity-item">
-          <div class="curiosity-tag">${c.tag}</div>
-          <h3 class="curiosity-title">${c.title}</h3>
-          <p class="curiosity-desc">${c.desc}</p>
-        </article>
-      `).join("");
-    }
-
-    function renderContributors() {
-      const tbody = document.getElementById("contributorsTableBody");
-      tbody.innerHTML = CONTACTS.map(c => `
-        <tr>
-          <td>${c.clean}</td>
-          <td>${c.raw}</td>
-          <td>${c.count}</td>
-          <td>${c.context}</td>
-        </tr>
-      `).join("");
-
-      const select = document.getElementById("personFilter");
-      const current = select.value;
-      select.innerHTML = `<option value="ALL">All contacts</option>` +
-        CONTACTS.map(c => `<option value="${c.clean}">${c.clean}</option>`).join("");
-      select.value = current;
-    }
-
-    function renderMessages() {
-      const query = document.getElementById("searchInput").value.trim().toLowerCase();
-      const person = document.getElementById("personFilter").value;
-      const lang = document.getElementById("langFilter").value;
-
-      const filtered = MESSAGES.filter(m => {
-        const matchesPerson = person === "ALL" || m.person === person;
-        const matchesLang = lang === "ALL" || m.lang === lang;
-        const matchesQuery =
-          !query ||
-          m.text.toLowerCase().includes(query) ||
-          m.person.toLowerCase().includes(query) ||
-          m.date.toLowerCase().includes(query);
-        return matchesPerson && matchesLang && matchesQuery;
-      });
-
-      const container = document.getElementById("messagesList");
-      if (!filtered.length) {
-        container.innerHTML = `<p style="color: var(--muted);">No messages match the current filters.</p>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(m => `
-        <article class="message-card">
-          <div class="message-meta">
-            ${m.date} · <strong>${m.person}</strong>
-            <span class="lang-badge">${m.lang}</span>
-          </div>
-          <p class="message-body">${m.text}</p>
-        </article>
-      `).join("");
-    }
-
-    document.addEventListener("click", event => {
-      const navBtn = event.target.closest(".nav-btn");
-      if (navBtn) {
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        navBtn.classList.add("active");
-        const targetId = navBtn.getAttribute("data-tab");
-        document.querySelectorAll(".section").forEach(sec => {
-          sec.classList.toggle("active", sec.id === targetId);
-        });
-        return;
-      }
-
-      const wordBtn = event.target.closest("[data-word]");
-      if (wordBtn) {
-        inspectWord(wordBtn.getAttribute("data-word"));
-      }
-    });
-
-    document.getElementById("searchInput").addEventListener("input", renderMessages);
-    document.getElementById("personFilter").addEventListener("change", renderMessages);
-    document.getElementById("langFilter").addEventListener("change", renderMessages);
-
-    renderStats();
-    renderTopics();
-    renderLooseWords();
-    renderCuriosities();
-    renderContributors();
-    renderMessages();
-  </script>
-</body>
-</html>
+      // =========================================================================
+      // CLUSTER 5: SITE OPS & WATER LOGS [Bottom-Left: x 60..760, y 1120..1660]
+      // =========================================================================
+      {
+        id: "log-1", label: "DAILY WATER REPORT — STORAGE /120", kind: "curiosity",
+        theme: "logistics", x: 75, y: 1135, phrase: false,
+        date: "2025–2026 [3]", source: "Source [3] — Work group log",
+        contact: "Anny feina", freq: 18,
+        context: "Recurring daily format tracking work week (WW), RECEIVED, USED, and STORAGE out of 120.",
+        quote: "DAILY WATER REPORT. WW: 5.1 RECEIVED: 80 USED: 31 STORAGE: (80/120)"
+      },
+      {
+        id: "log-2", label: "73 received vs. 80 reported", kind: "curiosity",
+        theme: "logistics", x: 375, y: 1142, phrase: false,
+        date: "27/1/26, 8:11", source: "Source [3] & prior context",
+        contact: "James trabajo", freq: 1,
+        context: "Discrepancy note correcting a water delivery count from 80 to 73.",
+        quote: "Anny we received 73 yesterday, not 80"
+      },
+      {
+        id: "log-3", label: "WW: 29.4 STORAGE: 149", kind: "curiosity",
+        theme: "logistics", x: 565, y: 1148, phrase: false,
+        date: "16/7/26, 10:32", source: "Source [3]",
+        contact: "Luci cope feina", freq: 1,
+        context: "Notable exception where STORAGE was reported as 149 without the usual /120 cap.",
+        quote: "DAILY WATER REPORT WW: 29.4 RECEIVED: 105 USED: 33 STORAGE: 149"
+      },
+      {
+        id: "log-4", label: "Lithium Fire Ext. recertification by Falck", kind: "curiosity",
+        theme: "logistics", x: 80, y: 1192, phrase: false,
+        date: "5/8/25 & 7/8/25", source: "Source [3]",
+        contact: "Edith trabajo H", freq: 2,
+        context: "Scheduling Falck at kl.7 to recertify lithium fire extinguishers moved earlier from CUB.",
+        quote: "Fri. 08/8 - Falck kl.7 - to recertify Lithium Fire Ext."
+      },
+      {
+        id: "log-5", label: "found only after expiring", kind: "curiosity",
+        theme: "logistics", x: 380, y: 1200, phrase: true,
+        date: "7/8/25, 18:30", source: "Source [3]",
+        contact: "James trabajo", freq: 1,
+        context: "Fire extinguishers placed earlier in CUB were denied by staff until expiration, requiring stricter tracking.",
+        quote: "Me and dora placed them long ago, but was moved to where we couldn't find them anymore... Now that it has run out of date, they now know where it has been."
+      },
+      {
+        id: "log-6", label: "water pipes closed at lunch", kind: "curiosity",
+        theme: "logistics", x: 85, y: 1248, phrase: false,
+        date: "6/8/25, 8:32", source: "Source [3]",
+        contact: "Edith trabajo H", freq: 1,
+        context: "Lunchtime water shutoff limited to construction building and toilet trailers; North Laydown unaffected.",
+        quote: "Hej All FYI - The water pipes will be closed during lunch time at the Construction building and toilet trailers only. Welfare areas North Laydown won’t be affected."
+      },
+      {
+        id: "log-7", label: "Water station 25, 50.2, is leaking", kind: "word",
+        theme: "logistics", x: 435, y: 1255, phrase: false,
+        date: "3/2/26, 8:26", source: "Source [3]",
+        contact: "haslundflemming feina", freq: 1,
+        context: "Leak report on water station 50.2 with follow-up on walkways first.",
+        quote: "Water station 25, 50.2, is leaking"
+      },
+      {
+        id: "log-8", label: "escape route sign missing & scaffolding", kind: "curiosity",
+        theme: "logistics", x: 90, y: 1302, phrase: false,
+        date: "3/2/26, 13:03–13:04", source: "Source [3]",
+        contact: "haslundflemming feina", freq: 2,
+        context: "Missing sign in PRO 1 basement pits and three escape signs pointing to a staircase closed by Flynn scaffolding.",
+        quote: "3 escape route signs are pointing towards staircase that is close with scaffolding with Flynn works. Location (building & floor): PRO 1, line 1 Basement Stair case 7"
+      },
+      {
+        id: "log-9", label: "E house 1 transformer room", kind: "word",
+        theme: "logistics", x: 475, y: 1312, phrase: false,
+        date: "11/9/25, 8:28–14:42", source: "Source [3]",
+        contact: "James trabajo", freq: 2,
+        context: "Locating units Nr. 267-268-269 on Cub 1 floor and E house 1 near the south gate.",
+        quote: "It is the last building before the south gate, or first building from south gate, opposite pro 1 — It is called the E house 1, transformer room"
+      },
+      {
+        id: "log-10", label: "A4 vs. A3 laminating sheets", kind: "curiosity",
+        theme: "logistics", x: 95, y: 1358, phrase: false,
+        date: "30/1/26, 8:35–8:47", source: "Source [3]",
+        contact: "alba", freq: 2,
+        context: "No A4 laminating sheets left at the office, but A3 sheets available in storage.",
+        quote: "does anyone know where the A4 sheets for laminating are at the office — I don't think there are any left — but there are A3 sheets in the storage"
+      },
+      {
+        id: "log-11", label: "CO2 extinguisher in UPS room 1st floor Warehouse", kind: "word",
+        theme: "logistics", x: 385, y: 1365, phrase: false,
+        date: "30/1/26, 9:43", source: "Source [3]",
+        contact: "haslundflemming feina", freq: 1,
+        context: "Specific fire extinguisher placement request in the UPS room on the 1st floor of Warehouse.",
+        quote: "Anni, I need a CO2 extinquisher in UPS room 1 floor Warehouse"
+      },
+      {
+        id: "log-12", label: "11.5 pallets brick waters + 2 in blue container", kind: "curiosity",
+        theme: "logistics", x: 95, y: 1412, phrase: false,
+        date: "12/8/26, 10:56–10:58", source: "Source [3]",
+        contact: "James trabajo", freq: 2,
+        context: "Stock count of brick water pallets split between main stock and the blue container.",
+        quote: "11.5 pallets of brick waters(eleven and half) — And 2 pallets in blue container"
+      },
+      {
+        id: "log-13", label: "48 uvex bottles & textilplåster", kind: "word",
+        theme: "logistics", x: 435, y: 1418, phrase: false,
+        date: "17/7/26, 9:41", source: "Source [3]",
+        contact: "Anny feina", freq: 1,
+        context: "48 bottles of uvex solution arrived while textile plasters and dispensers were still pending.",
+        quote: "48 bottles of uvex solution arrived, textilplåster and plasterdispensers still haven't arrived."
+      },
+      {
+        id: "log-14", label: "defibrillators calibrated before 28-10-2026", kind: "word",
+        theme: "logistics", x: 100, y: 1465, phrase: false,
+        date: "28/8/26, 10:20", source: "Source [3]",
+        contact: "Edith trabajo H", freq: 1,
+        context: "Calibration deadline check for two 2023 defibrillators at PRO-1 / PRO-02 stair 4.",
+        quote: "On Monday James trabajo check about the two defibrillator sfrom (2023) must be calibrated before 28-10-2026"
+      },
+      {
+        id: "log-15", label: "Fleming Verdis: +45 51 93 13 47", kind: "word",
+        theme: "logistics", x: 410, y: 1472, phrase: false,
+        date: "28/8/26, 9:47–9:51", source: "Source [3]",
+        contact: "Anny feina", freq: 1,
+        context: "Supply
