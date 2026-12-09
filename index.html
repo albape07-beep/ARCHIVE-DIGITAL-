@@ -9,17 +9,17 @@
       --bg: #ffffff;
       --ink: #141414;
       --muted: #666666;
-      --faint: #e6e6e6;
+      --faint: #e8e8e8;
       --hairline: #d4d4d4;
       --panel-bg: rgba(255, 255, 255, 0.96);
 
-      /* Subtle semantic text colors (uniform 12px font size throughout) */
-      --c-migration: #1f4e78;     /* Migration, Waiting & Berlin */
-      --c-finearts: #6b2d5c;      /* Fine Arts, Sculpture, Theater & Critique */
-      --c-digital: #1d5c46;       /* Digital Media, Code, AI & Authorship */
-      --c-personal: #7a4919;      /* Everyday Life, Friends, Dorms & Routines */
-      --c-logistics: #2f3e46;     /* Site Operations, Safety & Water Logs */
-      --c-meta: #4a4a4a;          /* Statistics, Cross-Chat Patterns & Metadata */
+      /* Subtle semantic text colors (strictly uniform 12px font size throughout) */
+      --c-contracts: #1f4e78;    /* Employment Contracts, Danish Admin & Legal Terms */
+      --c-payroll: #6b2d5c;      /* Spanish Payslips, Tax, Social Security & Family Admin */
+      --c-migration: #1d5c46;    /* Body, Space, Migration & Waiting Reflections */
+      --c-finearts: #7a4919;     /* Fine Arts Studio, Visualities, Chat & Friends */
+      --c-siteops: #2f3e46;      /* Site Logistics, Water Dispensers, Planday & Safety */
+      --c-archive: #4a4a4a;      /* Archival Letters, Notes & Cross-Source Metrics */
     }
 
     * {
@@ -50,7 +50,7 @@
       background: var(--panel-bg);
       border: 1px solid var(--hairline);
       padding: 8px 10px;
-      max-width: 540px;
+      max-width: 620px;
       font-size: 12px;
       font-weight: 400;
     }
@@ -85,7 +85,7 @@
     }
 
     .ctrl-input {
-      width: 155px;
+      width: 165px;
     }
 
     .ctrl-btn {
@@ -101,7 +101,7 @@
     .legend-strip {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       margin-top: 6px;
       padding-top: 6px;
       border-top: 1px solid var(--faint);
@@ -126,13 +126,13 @@
       border-radius: 50%;
     }
 
-    /* Unobtrusive marginalia / metadata panel */
+    /* Unobtrusive marginalia / metadata panel — top-right */
     .marginalia-panel {
       position: fixed;
       top: 12px;
       right: 12px;
       z-index: 45;
-      width: 340px;
+      width: 350px;
       max-height: calc(100vh - 24px);
       overflow-y: auto;
       background: var(--panel-bg);
@@ -187,13 +187,20 @@
       overflow: auto;
       position: relative;
       background: var(--bg);
+      cursor: grab;
+    }
+
+    .canvas-viewport.dragging {
+      cursor: grabbing;
+      user-select: none;
     }
 
     .spatial-canvas {
       position: relative;
-      width: 2480px;
-      height: 1760px;
+      width: 2860px;
+      height: 2060px;
       background: var(--bg);
+      transform-origin: 0 0;
     }
 
     .cluster-anchor {
@@ -218,17 +225,17 @@
       cursor: pointer;
       white-space: nowrap;
       padding: 1px 3px;
-      transition: opacity 0.15s ease, background-color 0.15s ease;
+      transition: opacity 0.14s ease, background-color 0.14s ease;
     }
 
     .scatter-item.phrase-item {
       white-space: normal;
-      max-width: 270px;
+      max-width: 280px;
     }
 
     .scatter-item:hover,
     .scatter-item.selected {
-      background-color: #f2f2f2;
+      background-color: #f3f3f3;
       outline: 1px solid var(--hairline);
       z-index: 25;
     }
@@ -240,21 +247,21 @@
     }
 
     .scatter-item.dimmed {
-      opacity: 0.14;
+      opacity: 0.13;
     }
 
     /* Theme text colors (uniform 12px size) */
+    .theme-contracts { color: var(--c-contracts); }
+    .theme-payroll   { color: var(--c-payroll); }
     .theme-migration { color: var(--c-migration); }
     .theme-finearts  { color: var(--c-finearts); }
-    .theme-digital   { color: var(--c-digital); }
-    .theme-personal  { color: var(--c-personal); }
-    .theme-logistics { color: var(--c-logistics); }
-    .theme-meta      { color: var(--c-meta); }
+    .theme-siteops   { color: var(--c-siteops); }
+    .theme-archive   { color: var(--c-archive); }
 
     /* Compact Analytical Index / Metrics Summary View */
     .index-view {
       display: none;
-      padding: 84px 24px 64px 24px;
+      padding: 96px 24px 64px 24px;
       max-width: 1180px;
       font-size: 12px;
       font-weight: 400;
@@ -312,18 +319,18 @@
   </style>
 </head>
 <body>
-  <!-- Subtle Floating Filter / Search & View Switcher (Top-Left) -->
+  <!-- Minimal Floating Control Bar (Top-Left) -->
   <div class="floating-controls" id="floatingControls">
     <div class="controls-top">
-      <input type="text" id="searchInput" class="ctrl-input" placeholder="Search word, quote, note..." aria-label="Search archive items" />
+      <input type="text" id="searchInput" class="ctrl-input" placeholder="Search word, quote, number..." aria-label="Search archive items" />
       <select id="themeFilter" class="ctrl-select" aria-label="Filter by theme">
         <option value="ALL">All themes</option>
-        <option value="migration">Migration &amp; Waiting</option>
-        <option value="finearts">Fine Arts &amp; Studio</option>
-        <option value="digital">Digital, Code &amp; AI</option>
-        <option value="personal">Everyday, Friends &amp; Dorms</option>
-        <option value="logistics">Site Ops &amp; Water Logs</option>
-        <option value="meta">Metrics &amp; Cross-Chat</option>
+        <option value="contracts">Danish Contracts &amp; Admin</option>
+        <option value="payroll">Payslips, Tax &amp; Family Logistics</option>
+        <option value="migration">Body, Space &amp; Waiting</option>
+        <option value="finearts">Fine Arts Studio, Friends &amp; AI</option>
+        <option value="siteops">Site Ops, Water &amp; Planday</option>
+        <option value="archive">Archival Letters, Notes &amp; Metrics</option>
       </select>
       <select id="contactFilter" class="ctrl-select" aria-label="Filter by clean contact name">
         <option value="ALL">All contacts</option>
@@ -331,37 +338,43 @@
     </div>
     <div class="controls-bottom">
       <select id="sourceFilter" class="ctrl-select" aria-label="Filter by source">
-        <option value="ALL">All sources</option>
+        <option value="ALL">All sources (15)</option>
       </select>
       <select id="yearFilter" class="ctrl-select" aria-label="Filter by year">
         <option value="ALL">All years</option>
+        <option value="2000">2000</option>
+        <option value="2021">2021</option>
+        <option value="2023">2023</option>
         <option value="2025">2025</option>
         <option value="2026">2026</option>
       </select>
+      <button type="button" id="zoomOutBtn" class="ctrl-btn" title="Zoom out">-</button>
+      <button type="button" id="zoomResetBtn" class="ctrl-btn" title="Reset zoom">100%</button>
+      <button type="button" id="zoomInBtn" class="ctrl-btn" title="Zoom in">+</button>
       <button type="button" id="viewCanvasBtn" class="ctrl-btn active">Thematic Scatter &amp; Curiosities Canvas</button>
       <button type="button" id="viewIndexBtn" class="ctrl-btn">Analytical Index / Metrics Summary</button>
       <button type="button" id="resetFiltersBtn" class="ctrl-btn">Reset</button>
     </div>
     <div class="legend-strip" id="legendStrip">
-      <span class="legend-item" data-theme="migration"><span class="swatch" style="background: var(--c-migration);"></span>Migration &amp; Waiting</span>
-      <span class="legend-item" data-theme="finearts"><span class="swatch" style="background: var(--c-finearts);"></span>Fine Arts &amp; Studio</span>
-      <span class="legend-item" data-theme="digital"><span class="swatch" style="background: var(--c-digital);"></span>Digital, Code &amp; AI</span>
-      <span class="legend-item" data-theme="personal"><span class="swatch" style="background: var(--c-personal);"></span>Everyday, Friends &amp; Dorms</span>
-      <span class="legend-item" data-theme="logistics"><span class="swatch" style="background: var(--c-logistics);"></span>Site Ops &amp; Water Logs</span>
-      <span class="legend-item" data-theme="meta"><span class="swatch" style="background: var(--c-meta);"></span>Metrics &amp; Cross-Chat</span>
+      <span class="legend-item" data-theme="contracts"><span class="swatch" style="background: var(--c-contracts);"></span>Danish Contracts &amp; Admin</span>
+      <span class="legend-item" data-theme="payroll"><span class="swatch" style="background: var(--c-payroll);"></span>Payslips, Tax &amp; Family</span>
+      <span class="legend-item" data-theme="migration"><span class="swatch" style="background: var(--c-migration);"></span>Body, Space &amp; Waiting</span>
+      <span class="legend-item" data-theme="finearts"><span class="swatch" style="background: var(--c-finearts);"></span>Fine Arts, Friends &amp; AI</span>
+      <span class="legend-item" data-theme="siteops"><span class="swatch" style="background: var(--c-siteops);"></span>Site Ops, Water &amp; Planday</span>
+      <span class="legend-item" data-theme="archive"><span class="swatch" style="background: var(--c-archive);"></span>Archival Letters &amp; Metrics</span>
     </div>
   </div>
 
-  <!-- Unobtrusive Marginalia / Metadata Inspector Panel (Top-Right) -->
+  <!-- Unobtrusive Marginalia / Metadata Panel (Top-Right) -->
   <aside class="marginalia-panel" id="marginaliaPanel" aria-live="polite">
     <div class="marginalia-header">
       <span>MARGINALIA / METADATA INSPECTOR</span>
-      <button type="button" class="marginalia-close" id="clearSelectionBtn" title="Reset selection">clear</button>
+      <button type="button" class="marginalia-close" id="clearSelectionBtn" title="Clear selection">clear</button>
     </div>
     <div id="marginaliaContent">
-      <div class="meta-row"><span class="meta-label">Status:</span> Hover or click any scattered word, phrase, curiosity, or metric across the canvas to inspect full source metadata and verbatim text.</div>
-      <div class="meta-row"><span class="meta-label">Coverage:</span> All 11 archive sources [3]–[13] integrated across 6 thematic zones.</div>
-      <div class="meta-row"><span class="meta-label">Language rule:</span> Interface and analysis in English; Catalan messages/quotes kept verbatim in Catalan; emojis stripped from all contact names.</div>
+      <div class="meta-row"><span class="meta-label">Status:</span> Hover or click any scattered loose word, fact, curiosity, date, or metric across the canvas to inspect full source metadata and verbatim text.</div>
+      <div class="meta-row"><span class="meta-label">Complete Corpus:</span> All 15 uploaded sources [3]–[17] balanced across 6 spatial zones (contracts, payslips, site logs, WOC lists, Musa chat, Berlin cat chat, Mama chat, friends chat, handwritten essays, water dispensers inventory, and Christmas 2000 Danish letter).</div>
+      <div class="meta-row"><span class="meta-label">Conventions:</span> UI &amp; analysis in English; Catalan messages and quotes preserved verbatim in Catalan; all emojis stripped from contact names.</div>
     </div>
   </aside>
 
@@ -377,735 +390,324 @@
       <div class="metrics-line" id="summaryMetrics"></div>
     </div>
     <div class="index-section">
-      <h2 class="index-heading">Source Inventory (All 11 Sources)</h2>
+      <h2 class="index-heading">Complete Source Inventory (All 15 Sources [3]–[17])</h2>
       <ul class="compact-list" id="sourceSummaryList"></ul>
     </div>
     <div class="index-section">
-      <h2 class="index-heading">Curiosities &amp; Analytical Findings Index</h2>
+      <h2 class="index-heading">Curiosities, Discrepancies &amp; Analytical Findings Index</h2>
       <ul class="compact-list" id="curiositiesSummaryList"></ul>
     </div>
     <div class="index-section">
-      <h2 class="index-heading">Clean Contacts Index (Emojis Stripped)</h2>
+      <h2 class="index-heading">Clean Contacts &amp; Entities Index (Emojis Stripped)</h2>
       <ul class="compact-list" id="contactsSummaryList"></ul>
     </div>
   </section>
 
   <script>
-    // Complete dataset synthesized across ALL uploaded sources [3] through [13].
+    // Complete self-contained archive extracted from ALL 15 uploaded sources [3]–[17].
     // All contact names are clean plain text with emojis strictly removed.
-    // Catalan messages and quotes remain in Catalan; UI and analytical notes are in English.
+    // Catalan messages and quotes remain verbatim in Catalan; UI and analytical notes are in English.
 
     const ARCHIVE_ITEMS = [
       // =========================================================================
-      // CLUSTER 1: MIGRATION, WAITING & BERLIN [Top-Left Zone: x 60..760, y 140..540]
+      // ZONE 01: DANISH EMPLOYMENT CONTRACTS & ADMIN [Top-Left: x 60..880, y 145..640]
+      // Sources [3], [5], [8]
       // =========================================================================
       {
-        id: "mig-1", label: "Between two places and two dates I permanently inhabit waiting.", kind: "curiosity",
-        theme: "migration", x: 75, y: 155, phrase: true,
-        date: "Undated draft [4, 6]", source: "Source [4] & Source [6] — WHILE I AM WAITING",
-        contact: "alba", freq: 2,
-        context: "Opening epigraph framing the artistic project around ongoing displacement between Berlin and home.",
-        quote: "Between two places and two dates I permanently inhabit waiting."
+        id: "con-1", label: "MD Byg & Installation ApS (CVR 42650536)", kind: "fact",
+        theme: "contracts", x: 75, y: 155, phrase: false,
+        date: "25-05-25 & 09-01-26", source: "Source [3] & Source [5] — Employment Contracts",
+        contact: "Alba Perez Valls", freq: 2,
+        context: "Employer based at Smedeland 7, 1, 2600 Glostrup hiring Alba Perez Valls across two contracts.",
+        quote: "MD Byg & Installation ApS — CVR No. 42650536 — Smedeland 7, 1, 2600 Glostrup"
       },
       {
-        id: "mig-2", label: "Ghassan Hage: Waiting (2009)", kind: "curiosity",
-        theme: "migration", x: 380, y: 150, phrase: false,
-        date: "Undated draft [4, 6]", source: "Source [4] & Source [6] — WHILE I AM WAITING",
-        contact: "alba", freq: 2,
-        context: "Theoretical anchor treating waiting as a social and everyday condition rather than a static pause.",
-        quote: "3. Ghassan Hage: Waiting (2009) — l'espera com a experiència que travessa la vida social i quotidiana, no només un moment concret en què ens quedem quiets esperant alguna cosa."
+        id: "con-2", label: "Base salary: DKK 150.00 per hour", kind: "metric",
+        theme: "contracts", x: 375, y: 155, phrase: false,
+        date: "25-05-25 & 09-01-26", source: "Source [3] & Source [5] — Employment Contracts",
+        contact: "Alba Perez Valls", freq: 2,
+        context: "Identical base hourly rate across both the July 2025 and January 2026 contracts under DI agreement.",
+        quote: "Base salary: DKK 150.00 per hour"
       },
       {
-        id: "mig-3", label: "living while waiting", kind: "word",
-        theme: "migration", x: 585, y: 172, phrase: false,
-        date: "Undated draft [4, 6]", source: "Source [4] & Source [6]",
-        contact: "alba", freq: 2,
-        context: "Key conceptual distinction: inhabiting waiting inside daily life rather than putting life on hold.",
-        quote: "I am not waiting instead of living, I am living while waiting."
+        id: "con-3", label: "Evening +DKK 30.15 / Night +DKK 51.85", kind: "metric",
+        theme: "contracts", x: 615, y: 162, phrase: false,
+        date: "25-05-25 & 09-01-26", source: "Source [3] & Source [5] — Employment Contracts",
+        contact: "Alba Perez Valls", freq: 2,
+        context: "Shift supplements: +50% first 3h overtime/Saturday, +100% thereafter & Sundays/holidays; evening 18–22; night 22–06.",
+        quote: "Evening shift from 18 – 22: DKK 30.15 supplement per hour / Night shift from 22-06: DKK 51.85 supplement per hour"
       },
       {
-        id: "mig-4", label: "migratory split", kind: "word",
-        theme: "migration", x: 90, y: 198, phrase: false,
-        date: "Undated draft [4, 6]", source: "Source [4] & Source [6]",
-        contact: "alba", freq: 2,
-        context: "Tension between physical presence in Berlin and emotional/mental ties elsewhere.",
-        quote: "This migratory split creates a condition in which physical presence and emotional belonging do not necessarily coincide."
+        id: "con-4", label: "Robert Jacobsens vej 70, 4.2 — 2300 København S", kind: "word",
+        theme: "contracts", x: 80, y: 205, phrase: false,
+        date: "25-05-25 & 09-01-26", source: "Source [3] & Source [5] — Employment Contracts",
+        contact: "Alba Perez Valls", freq: 2,
+        context: "Copenhagen residential address listed on both employment contracts.",
+        quote: "Alba Pérez Valls — Robert Jacobsens vej 70,4.2 — 2300 København S"
       },
       {
-        id: "mig-5", label: "Que passa quan el futur condiciona la manera com vivim el present?", kind: "curiosity",
-        theme: "migration", x: 245, y: 205, phrase: true,
-        date: "Undated draft [4, 6]", source: "Source [4] & Source [6]",
-        contact: "alba", freq: 2,
-        context: "Handwritten question in Catalan probing how anticipated departure or future dates reshape present actions.",
-        quote: "Que passa quan el futur condiciona la manera com vivim el present?"
+        id: "con-5", label: "37 hours per week & self-paid breaks", kind: "curiosity",
+        theme: "contracts", x: 405, y: 208, phrase: false,
+        date: "09-01-26", source: "Source [5] — Jan 2026 Employment Contract",
+        contact: "Alba Perez Valls", freq: 1,
+        context: "Clause 3.1 in the Jan 2026 contract explicitly adds 'Brake times are self-paid by the employee' alongside 37h/week.",
+        quote: "The employees' normal working hours are 37 hours per week distributed according to ongoing weekly schedules. Brake times are self-paid by the employee."
       },
       {
-        id: "mig-6", label: "desdoblament migratori", kind: "word",
-        theme: "migration", x: 560, y: 215, phrase: false,
-        date: "11/10/26, 21:11", source: "Source [7] — Chat with Patricia (+34 605 68 75 38)",
+        id: "con-6", label: "19 Jan 2026 to 9 Feb 2026 (22-day fixed term)", kind: "curiosity",
+        theme: "contracts", x: 650, y: 215, phrase: false,
+        date: "09-01-26", source: "Source [5] — Jan 2026 Employment Contract",
+        contact: "Alba Perez Valls", freq: 1,
+        context: "Second contract had an automatic cessation date after 3 weeks (19 Jan – 9 Feb 2026), yet Clause 11.1 still kept a 3-month probation text.",
+        quote: "The employe will be employed from 19. January 2026 as Construction Service. The contract will automatically be ceased/terminated on February 9, 2026"
+      },
+      {
+        id: "con-7", label: "Tryg A'S vs. Top danmark A'S insurance shift", kind: "curiosity",
+        theme: "contracts", x: 85, y: 258, phrase: false,
+        date: "25-05-25 vs 09-01-26", source: "Source [3] & Source [5] — Employment Contracts",
+        contact: "MD Byg & Installation ApS", freq: 2,
+        context: "Workers' compensation insurer changed from Tryg A'S (May 2025 contract) to Top danmark A'S (Jan 2026 contract).",
+        quote: "workers' compensation insurance at Tryg A'S [Source 3] -> workers' compensation insurance at Top danmark A'S [Source 5]"
+      },
+      {
+        id: "con-8", label: "report illness no later than 05:00", kind: "fact",
+        theme: "contracts", x: 415, y: 262, phrase: false,
+        date: "25-05-25 & 09-01-26", source: "Source [3] & Source [5] — Employment Contracts",
+        contact: "Alba Perez Valls", freq: 2,
+        context: "Strict early-morning absence notification deadline under Clause 6.1.",
+        quote: "In the event of illness, the Employee is obliged to report absence to the Company as soon as possible and no later than 05:00 on the first day of absence."
+      },
+      {
+        id: "con-9", label: "unauthorized ppeople (verbatim typo)", kind: "curiosity",
+        theme: "contracts", x: 645, y: 268, phrase: false,
+        date: "25-05-25 & 09-01-26", source: "Source [3] & Source [5] — Employment Contracts",
+        contact: "MD Byg & Installation ApS", freq: 2,
+        context: "Template typo ('unauthorized ppeople', 'employe', 'Brake times', 'No right of line') carried verbatim across both contracts.",
+        quote: "must be stored carefully, kept confidential, and must not be disclosed to unauthorized ppeople"
+      },
+      {
+        id: "con-10", label: "yellow card vs. CPR & Skat for first salary", kind: "curiosity",
+        theme: "contracts", x: 90, y: 312, phrase: true,
+        date: "29/7/25, 9:15–9:23", source: "Source [8] — Chat with Musa jefe cph",
         contact: "alba", freq: 1,
-        context: "Catalan term used to describe living split across two places and timelines.",
-        quote: "estic fent un treball similar al teu, tractant el tema del desdoblament migratori"
+        context: "Musa initially asked for the Danish yellow health card to process salary, then accepted CPR number (2012057434) after Alba clarified she already had CPR and Skat.",
+        quote: "But I have the CPR and the Skat, that is not enough? I thought the yellow card is for the medical stuff — Yes the cpr send me that — 2012057434"
       },
       {
-        id: "mig-7", label: "everyday actions list", kind: "word",
-        theme: "migration", x: 85, y: 245, phrase: false,
-        date: "Undated draft [4, 6]", source: "Source [4] & Source [6]",
+        id: "con-11", label: "mdbyginstallationaps.planday.com", kind: "word",
+        theme: "contracts", x: 420, y: 318, phrase: false,
+        date: "21/8/25, 17:47", source: "Source [8] — Chat with Musa jefe cph",
+        contact: "Musa jefe cph", freq: 3,
+        context: "Planday clock-in portal URL sent by Musa; Alba occasionally forgot to check in and Musa adjusted hours manually.",
+        quote: "Take the first one and then login with URL in the bottom and press this code mdbyginstallationaps.planday.com"
+      },
+      {
+        id: "con-12", label: "shoe size 38 & trouser size 36/38", kind: "fact",
+        theme: "contracts", x: 660, y: 325, phrase: false,
+        date: "7/7/25 & 12/7/26", source: "Source [8] — Chat with Musa jefe cph",
         contact: "alba", freq: 2,
-        context: "Methodological plan: logging ordinary acts—meeting, studying, working, cooking, discovering places, routines.",
-        quote: "Through a continuous list of everyday actions and experiences, I intend to document this period from the moment I became aware of this condition until my departure from Berlin."
+        context: "Workwear sizing recorded across two summers: shoe size 38 in July 2025, trousers 36/38 in July 2026.",
+        quote: "What is your shoe size? — 38 / What is your trouser size — 36/38 depending on the trousers — 38 on the shoes"
       },
       {
-        id: "mig-8", label: "physical presence vs. belonging", kind: "curiosity",
-        theme: "migration", x: 255, y: 258, phrase: false,
-        date: "Undated draft [4, 6]", source: "Source [4] & Source [6]",
-        contact: "alba", freq: 2,
-        context: "Curiosity: routine life unfolds in Berlin while attention stays tethered to another place and time.",
-        quote: "I inhabit Berlin while remaining mentally and emotionally connected to somewhere else."
+        id: "con-13", label: "menstrual pain: just say 'I won't be coming today'", kind: "curiosity",
+        theme: "contracts", x: 95, y: 368, phrase: true,
+        date: "20/8/25, 5:17–9:50", source: "Source [8] — Chat with Musa jefe cph",
+        contact: "Musa jefe cph", freq: 1,
+        context: "When Alba apologized at 05:17 for missing work due to menstrual pain, Musa replied she never needed to apologize or disclose details.",
+        quote: "When it happens in the future, you can just say “I won’t be coming today” have a nice day"
       },
       {
-        id: "mig-9", label: "Elena Codes", kind: "word",
-        theme: "migration", x: 485, y: 258, phrase: false,
-        date: "11/10/26, 21:15", source: "Source [7] — Patricia chat",
-        contact: "Patricia (+34 605 68 75 38)", freq: 1,
-        context: "Reference to a book of semi-poetry written during public transit journeys.",
-        quote: "Me acuerdo ahora de un libro de medio poesía de Elena Codes (escritos en el transporte público) con el que me identifiqué mucho"
+        id: "con-14", label: "Nicholas bottini & office keycode for rain gloves", kind: "word",
+        theme: "contracts", x: 425, y: 375, phrase: false,
+        date: "28/7/25, 10:38–12:33", source: "Source [8] — Chat with Musa jefe cph",
+        contact: "Musa jefe cph", freq: 1,
+        context: "Requesting rain/snow gloves to clean water dispensers; Nicholas Bottini held the office door code.",
+        quote: "Hi Alba just tell Nicholas bottini, he have the code to my office but I am not sure if I have your size otherwise can you wait till tomorrow"
       },
       {
-        id: "mig-10", label: "These Words Leaving My Body", kind: "word",
-        theme: "migration", x: 580, y: 278, phrase: false,
-        date: "11/10/26, 21:16", source: "Source [7] — Patricia chat",
-        contact: "Patricia (+34 605 68 75 38)", freq: 1,
-        context: "Book by Lourdes Hernández shared as a reflective referent on movement and inner voice.",
-        quote: "Otro fue el de These Words leaving my body, de Lourdes Hernández. Que tb se movía mucho"
+        id: "con-15", label: "missed bus stop with Oriol (20-25 min late)", kind: "word",
+        theme: "contracts", x: 95, y: 422, phrase: false,
+        date: "22/8/25, 6:59", source: "Source [8] — Chat with Musa jefe cph",
+        contact: "alba", freq: 1,
+        context: "Morning commute delay notice while traveling together with Oriol.",
+        quote: "Hi Musa, Oriol and I missed the bus stop, we are gonna be 20-25 minutes late. I'm sorry."
       },
       {
-        id: "mig-11", label: "Lourdes Hernández", kind: "word",
-        theme: "migration", x: 95, y: 295, phrase: false,
-        date: "11/10/26, 21:16", source: "Source [7] — Patricia chat",
-        contact: "Patricia (+34 605 68 75 38)", freq: 1,
-        context: "Author mentioned alongside reflective writing and out-of-print book sharing.",
-        quote: "Otro fue el de These Words leaving my body, de Lourdes Hernández."
+        id: "con-16", label: "away > 3 months -> retake safety course", kind: "fact",
+        theme: "contracts", x: 425, y: 428, phrase: false,
+        date: "6/7/26, 13:01–14:32", source: "Source [8] — Chat with Musa jefe cph",
+        contact: "alba", freq: 1,
+        context: "Returning in July 2026 after leaving Sept 12, 2025 required checking whether the site safety induction had expired (>3 months).",
+        quote: "I believe I have to take it again since I've been away for more than 3 months."
       },
       {
-        id: "mig-12", label: "fomo without being a fomo person", kind: "curiosity",
-        theme: "migration", x: 245, y: 305, phrase: true,
-        date: "11/10/26, 23:37", source: "Source [7] — Patricia chat",
-        contact: "Patricia (+34 605 68 75 38)", freq: 1,
-        context: "Paradox of feeling absent from events back home even without normally caring about missing out.",
-        quote: "Pero al volver te das cuenta de que no has estado ahí y te has perdido cosas, coincido mucho con ese fomo sin ser una persona fomera jajaja igual"
+        id: "con-17", label: "Facundo no longer working there (locker check)", kind: "word",
+        theme: "contracts", x: 675, y: 428, phrase: false,
+        date: "6/8/25, 9:00–13:42", source: "Source [8] — Chat with Musa jefe cph",
+        contact: "alba", freq: 1,
+        context: "Alba audited cabin lockers and verified Facundo's departure with Musa.",
+        quote: "Hi Musa, do you know if Facundo still works here? Because I'm checking all the people in the cabins so we can know the lockers we have"
       },
       {
-        id: "mig-13", label: "duty to care for distant ties", kind: "curiosity",
-        theme: "migration", x: 515, y: 318, phrase: true,
-        date: "11/10/26, 23:42", source: "Source [7] — Patricia chat",
-        contact: "Patricia (+34 605 68 75 38)", freq: 1,
-        context: "Observation that the person who leaves often carries extra guilt and effort to maintain contact.",
-        quote: "Buah y un montón de culpa de que tienes que “cuidar” tus relaciones y mantener contacto — Parece que el que se va es el que tiene que hacer todo eso"
+        id: "con-18", label: "stayed until 6 PM on Friday the 11th", kind: "word",
+        theme: "contracts", x: 100, y: 472, phrase: false,
+        date: "7/9/26, 6:17", source: "Source [8] — Chat with Musa jefe cph",
+        contact: "alba", freq: 1,
+        context: "Logging evening overtime hours (until 18:00) on a Friday shift.",
+        quote: "Hi Musa, just to let you know that last Friday, the 11th, I stayed until 6 PM."
       },
       {
-        id: "mig-14", label: "acting in another language", kind: "curiosity",
-        theme: "migration", x: 95, y: 342, phrase: false,
-        date: "11/10/26, 23:45", source: "Source [7] — Patricia chat",
-        contact: "Patricia (+34 605 68 75 38)", freq: 1,
-        context: "Emigrating enables testing personality facets harder to shift inside long-established home roles.",
-        quote: "Hay que actuar un poco la gente que emigra tb siente que explora otras versiones de la personalidad y la identidad"
-      },
-      {
-        id: "mig-15", label: "Visions nomades", kind: "word",
-        theme: "migration", x: 295, y: 355, phrase: false,
-        date: "11/10/26, 23:41", source: "Source [7] — Patricia chat",
-        contact: "Patricia (+34 605 68 75 38)", freq: 1,
-        context: "Course/subject discussing performative works that record actions and movements.",
-        quote: "Ahora estoy haciendo Visions nomades y habla de todas estas obras así “performaticas” de registro de acciones, movimientos etc"
-      },
-      {
-        id: "mig-16", label: "Agnes Varda gleaners docu", kind: "word",
-        theme: "migration", x: 475, y: 368, phrase: false,
-        date: "14/10/26, 15:53", source: "Source [7] — Patricia chat",
-        contact: "Patricia (+34 605 68 75 38)", freq: 1,
-        context: "Les glaneurs et la glaneuse inspiring interest in collecting, vessels, and lost objects.",
-        quote: "Por cierto yo estoy viendo el docu de los espigadores y la espigadora (de Agnes Varda) porque creo que ahora me interesan cosas entorno al acto de recolectar, los recipientes, los objetos perdidos y temas así."
-      },
-      {
-        id: "mig-17", label: "deambular sin rumbo", kind: "word",
-        theme: "migration", x: 100, y: 392, phrase: false,
-        date: "15/4/26, 22:37", source: "Source [12] — Chat with mateo",
-        contact: "mateo", freq: 3,
-        context: "Aimless walking as a starting point when unsure how to begin an artistic or exploratory project.",
-        quote: "empieza por no hacer nada — sal a la calle — camina sin rumbo — ve a donde te lleven tus pies"
-      },
-      {
-        id: "mig-18", label: "Sophie Calle following strangers", kind: "curiosity",
-        theme: "migration", x: 270, y: 405, phrase: false,
-        date: "15/4/26, 22:33", source: "Source [12] — Chat with mateo",
-        contact: "mateo", freq: 2,
-        context: "Curiosity: discussing Sophie Calle's obsessive street/flight tracking and whether to start by wandering.",
-        quote: "sabes quien es sophie calle — pues ella siguió a un pavo random por la calle — hasta se monto a un vuelo para seguirlo"
-      },
-      {
-        id: "mig-19", label: "avantprojecte", kind: "word",
-        theme: "migration", x: 525, y: 412, phrase: false,
-        date: "14/10/26, 15:53", source: "Source [7] — Patricia chat",
-        contact: "Patricia (+34 605 68 75 38)", freq: 1,
-        context: "Preliminary project proposal stage prompting reflection on gathering and lost objects.",
-        quote: "ya presentamos avantprojecte así que tengo que decir algo"
-      },
-      {
-        id: "mig-20", label: "records everything while I wait", kind: "curiosity",
-        theme: "migration", x: 105, y: 440, phrase: true,
-        date: "Undated draft [4, 6]", source: "Source [4] & Source [6]",
-        contact: "alba", freq: 2,
-        context: "Core shift: recording what happens during waiting rather than waiting for a single outcome.",
-        quote: "Rather than documenting what I am waiting for, the work records everything that happens while I wait."
-      },
-      {
-        id: "mig-21", label: "libreta como tfg", kind: "word",
-        theme: "migration", x: 350, y: 452, phrase: false,
-        date: "11/10/26, 23:40", source: "Source [7] — Patricia chat",
-        contact: "Patricia (+34 605 68 75 38)", freq: 1,
-        context: "Using a notebook as a final degree project (TFG) format.",
-        quote: "Uf el tema de la libreta como tfg que envidia"
-      },
-      {
-        id: "mig-22", label: "gap year", kind: "word",
-        theme: "migration", x: 530, y: 458, phrase: false,
-        date: "15/4/26, 22:36", source: "Source [12] — Chat with mateo",
-        contact: "mateo", freq: 2,
-        context: "Post-graduation plans to travel and hit the road.",
-        quote: "yo me voy a tomar un gap year cuando termine la uni"
-      },
-      {
-        id: "mig-23", label: "Madrid without music", kind: "word",
-        theme: "migration", x: 115, y: 482, phrase: false,
-        date: "15/4/26, 22:38", source: "Source [12] — Chat with mateo",
-        contact: "mateo", freq: 1,
-        context: "Listening to city residents and tourists without headphones while wandering.",
-        quote: "me gusta perderme por madrid sin musica estar en mi cabeza y escuchar a los turistas y a la gente"
-      },
-      {
-        id: "mig-24", label: "esquilar ovejas en Escocia", kind: "curiosity",
-        theme: "migration", x: 320, y: 495, phrase: false,
-        date: "15/4/26, 22:27", source: "Source [12] — Chat with mateo",
-        contact: "mateo", freq: 2,
-        context: "Playful debate on whether sheep shearing in Scotland or potted plants fits a Fine Arts TFG.",
-        quote: "esquilar si — pero como tfg? — cual es tu equivalente de esquilar ovejas en escocia?"
+        id: "con-19", label: "masses contractes laborals he tingut", kind: "curiosity",
+        theme: "contracts", x: 425, y: 478, phrase: false,
+        date: "30/10/25, 16:40–16:42", source: "Source [15] — Chat with Mont novia",
+        contact: "alba", freq: 1,
+        context: "Irony: Alba used her real-world familiarity with employment contracts to draft a fictional contract for her 'visualitats' art assignment.",
+        quote: "mhe passat el mati fent el contracte de visualitats — masses contractes laborals he tingut — mho he tret del cul"
       },
 
       // =========================================================================
-      // CLUSTER 2: FINE ARTS, SCULPTURE, THEATER & CRITIQUE [Top-Right: x 840..1620, y 140..540]
+      // ZONE 02: SPANISH PAYSLIPS, TAX & FAMILY LOGISTICS [Top-Center: x 960..1820, y 145..640]
+      // Sources [6], [10]
       // =========================================================================
       {
-        id: "art-1", label: "titella com a agent transformador de l'espai", kind: "curiosity",
-        theme: "finearts", x: 855, y: 155, phrase: true,
-        date: "5/6/26, 0:10", source: "Source [5] — Dkdkdk chat",
-        contact: "jusep uni belles arts", freq: 1,
-        context: "Abstract framing puppets and inhabited masks across seven creative stages from satire to poetic introspection.",
-        quote: "Aquest compendi d’obres recull el procés d'investigació plàstica, mecànica i performàtica al voltant del titella com a agent transformador de l'espai i dinamitzador de la memòria col·lectiva."
+        id: "pay-1", label: "JAUME SABORIT, SL — Calldetenes", kind: "fact",
+        theme: "payroll", x: 975, y: 155, phrase: false,
+        date: "31-05-2026", source: "Source [6] — Payslip 1 (Isabel Valls Puigcorbe)",
+        contact: "mama", freq: 1,
+        context: "May 2026 Spanish payroll slip for Isabel Valls Puigcorbe (OFC 1 ADMN, seniority since 06-06-11, C/ Doctor Sanmartí 10, Calldetenes).",
+        quote: "EMPRESA: JAUME SABORIT, SL — TREBALLADOR: VALLS PUIGCORBE, ISABEL — CATEGORIA: OFC 1 ADMN — ANTIG: 06-06-11"
       },
       {
-        id: "art-2", label: "set estadis creatius", kind: "word",
-        theme: "finearts", x: 1255, y: 155, phrase: false,
-        date: "5/6/26, 0:10", source: "Source [5] — Dkdkdk chat",
-        contact: "jusep uni belles arts", freq: 1,
-        context: "Seven-stage arc moving from initial satire to final poetic introspection.",
-        quote: "A través de set estadis creatius —que van des de la sàtira inicial fins a la introspecció poètica final—, el projecte explora com l'artifici de la màscara habitada pot resoldre problemàtiques comunitàries..."
+        id: "pay-2", label: "1.783,85 € net (2.354,49 € gross / IRPF 16,54%)", kind: "metric",
+        theme: "payroll", x: 1275, y: 155, phrase: false,
+        date: "31-05-2026", source: "Source [6] — Payslip 1 (Isabel Valls Puigcorbe)",
+        contact: "mama", freq: 1,
+        context: "Breakdown: Salari base 1.231,07 €, Incentiu personal 195,36 €, Transport 178,63 €, Plus conv 749,43 €; deductions 570,64 € (IRPF 389,43 €).",
+        quote: "TOTAL MERITAT: 2.354,49 — TOTAL DEDU.: 570,64 — LIQUID TOTAL A PERCEBRE: 1.783,85 €"
       },
       {
-        id: "art-3", label: "màscara habitada", kind: "word",
-        theme: "finearts", x: 1435, y: 175, phrase: false,
-        date: "5/6/26, 0:10", source: "Source [5] — Dkdkdk chat",
-        contact: "jusep uni belles arts", freq: 1,
-        context: "Mask device used to reclaim public/digital spaces and channel complex human emotions.",
-        quote: "l'artifici de la màscara habitada pot resoldre problemàtiques comunitàries, reclamar espais públics i digitals, i vehicular emocions humanes complexes."
+        id: "pay-3", label: "TRANSLLET, S.L.U. — Seva / Sant Julià de Vilatorta", kind: "fact",
+        theme: "payroll", x: 975, y: 205, phrase: false,
+        date: "31 MAIG 2026", source: "Source [6] — Payslip 2 (Miguel Angel Perez Rodriguez)",
+        contact: "papa", freq: 1,
+        context: "May 2026 payslip for Miguel Angel Perez Rodriguez (COND.MEC G, seniority 11 ABR 23, C/ de l'Altarriba 26 A, Sant Julià de Vilatorta).",
+        quote: "EMPRESA: TRANSLLET, S.L. — TREBALLADOR/A: PEREZ RODRIGUEZ, MIGUEL ANGEL — CATEGORIA: COND.MEC G"
       },
       {
-        id: "art-4", label: "Byung-Chul Han — Psychopolitics", kind: "word",
-        theme: "finearts", x: 865, y: 205, phrase: false,
-        date: "3/12/25, 10:42", source: "Source [8] — Group chat with Mont novia & teresa uni belles arts",
+        id: "pay-4", label: "2.200,00 € net (2.944,05 € gross / Cost empresa 4.159,17 €)", kind: "metric",
+        theme: "payroll", x: 1335, y: 208, phrase: false,
+        date: "31 MAIG 2026", source: "Source [6] — Payslip 2 (Miguel Angel Perez Rodriguez)",
+        contact: "papa", freq: 1,
+        context: "Breakdown: Salari base 1.473,43 €, Plus conveni 407,96 €, Bossa vacances 41,66 €, Paga beneficis 154,64 €, Comp. salarial 866,36 €; IRPF 18,09% (532,58 €).",
+        quote: "T. PERCEPCIONS: 2.944,05 — T. DEDUCCIONS: 744,05 — LÍQUID A PERCEBRE: 2.200,00 — COST EMPRESA: 4.159,17"
+      },
+      {
+        id: "pay-5", label: "parental guarantee for rent (30/6/26)", kind: "curiosity",
+        theme: "payroll", x: 980, y: 258, phrase: true,
+        date: "30/6/26, 17:49", source: "Source [10] — Chat with mama",
         contact: "alba", freq: 1,
-        context: "Theoretical reading shared in the trio chat: Psychopolitics: Neoliberalism and New Technologies of Power.",
-        quote: "Byung-Chul Han - Psychopolitics: Neoliberalism and New Technologies of Power."
+        context: "Explains why both parents' May 2026 payslips [Source 6] are in the archive: Alba forwarded a landlord message accepting a parental rent guarantee.",
+        quote: "Given your situation, I'd be happy to accept a parental guarantee for the rent. Could you please send me:"
       },
       {
-        id: "art-5", label: "sobreabundància i desídia", kind: "curiosity",
-        theme: "finearts", x: 1165, y: 210, phrase: false,
-        date: "5/1/26, 12:48", source: "Source [8] — Trio chat",
-        contact: "teresa uni belles arts", freq: 1,
-        context: "Poetic text excerpt questioning whether to place it under 'process' or 'final work'.",
-        quote: "Hi ha dies en els que la sobreabundancia m'ofega. Detesto la sacietat constant. Voldria sentir gana i romandre en l'aborriment i la incomoditat, deixar-me portar per la corrent del silenci i de la ansestesia contra les sensacions."
-      },
-      {
-        id: "art-6", label: "fotogrames 12,7 x 18,8", kind: "curiosity",
-        theme: "finearts", x: 1385, y: 222, phrase: false,
-        date: "14/12/25, 22:14", source: "Source [10] — Chat with Mont novia",
-        contact: "Mont novia", freq: 1,
-        context: "Exact dimensions of photograms printed on vegetal paper and checked for upright vs. inverted orientation.",
-        quote: "Tia a quina mida has fet la impressió del paper vegetal pq el fotograma fa 12,7 X 18,8"
-      },
-      {
-        id: "art-7", label: "quadres de Dufy i bibliografia", kind: "curiosity",
-        theme: "finearts", x: 870, y: 255, phrase: false,
-        date: "13/12/25, 23:06", source: "Source [10] — Chat with Mont novia",
-        contact: "Mont novia", freq: 1,
-        context: "Checking bibliography references for Dufy paintings and rebuilding citations from scratch.",
-        quote: "Tia quin és el text d'on vas treure els quadres de dufy — Sort q he mirat bibliografia, pq et dóna les referències malament — N'estic fent una de nova"
-      },
-      {
-        id: "art-8", label: "Thoreau i Solnit", kind: "word",
-        theme: "finearts", x: 1125, y: 262, phrase: false,
-        date: "14/5/26, 19:08", source: "Source [10] — Chat with Mont novia",
-        contact: "Mont novia", freq: 1,
-        context: "Authors discussed while revising references and citations for a presentation script.",
-        quote: "Jo deia de treure — El se Thoreau — I posar alguna de les obres — O el de la solnit si pero l'altre no l'hem fet servir no?"
-      },
-      {
-        id: "art-9", label: "detector de plagi a la presentació", kind: "curiosity",
-        theme: "finearts", x: 1295, y: 272, phrase: true,
-        date: "15/5/26, 13:18", source: "Source [10] — Chat with Mont novia",
-        contact: "Mont novia", freq: 1,
-        context: "Checking whether text came from the web vs. chat after hearing a plagiarism detector was run on a presentation.",
-        quote: "Q a lo de la presentació la tia te posat un detector de plagi — el primer el vaig copiar de la web — i el segon si que es del char"
-      },
-      {
-        id: "art-10", label: "PDF i vídeo per conservar GIFs", kind: "curiosity",
-        theme: "finearts", x: 875, y: 305, phrase: false,
-        date: "15/5/26, 13:19", source: "Source [10] — Chat with Mont novia",
+        id: "pay-6", label: "monitora d'extraescolars artístics", kind: "fact",
+        theme: "payroll", x: 1345, y: 262, phrase: false,
+        date: "15/7/25, 8:34", source: "Source [10] — Chat with mama",
         contact: "alba", freq: 1,
-        context: "Exporting both a PDF and a video version of a presentation so animated GIFs wouldn't freeze.",
-        quote: "perque hi havien gifts, llavors es un pdf i video de la presentacio por si aca — perque sino es veien els gifts parats"
+        context: "While working in Copenhagen in July 2025, Alba got hired in Barcelona for Mondays & Tuesdays (17:00–18:30) as an art extracurricular instructor.",
+        quote: "mho demanen per la feina a barcelona — em contracten — dilluns i dimarts de 17 a 18:30 monitora d extrascolars artistics"
       },
       {
-        id: "art-11", label: "entregar un treball per WhatsApp", kind: "curiosity",
-        theme: "finearts", x: 1155, y: 318, phrase: true,
-        date: "8/1/26, 12:30", source: "Source [9] — Fine arts group chat",
-        contact: "jusep uni belles arts", freq: 1,
-        context: "Reaction in the university group chat when discovering an assignment was submitted via WhatsApp.",
-        quote: "Sabeu per on he d’entregar el “treball” d’aquesta assignatura? — PER WHATSSAP — QUE COJONES — ES CONYA MALA AIXO"
+        id: "pay-7", label: "NASS 0820240005094500 & nòmines de la Renovacion", kind: "fact",
+        theme: "payroll", x: 980, y: 312, phrase: false,
+        date: "15/7/25, 8:37–9:18", source: "Source [10] — Chat with mama",
+        contact: "mama", freq: 1,
+        context: "Mama looked up Alba's Social Security affiliation number from her old 'Renovacion' payslips in the studio closet.",
+        quote: "El NASS es el número afiliació Seguretat Social — Ho tens anotat en les nòmines de la Renovacion — 0820240005094500"
       },
       {
-        id: "art-12", label: "oficina d'Erasmus desapareguda", kind: "curiosity",
-        theme: "finearts", x: 1385, y: 330, phrase: false,
-        date: "8/1/26, 12:41", source: "Source [9] — Fine arts group chat",
-        contact: "jusep uni belles arts", freq: 1,
-        context: "Running joke in the Fine Arts group chat about no one finding the Erasmus office.",
-        quote: "I la oficina de erasmus ha desaparegut — No la trobem — Ningu sap on esta"
-      },
-      {
-        id: "art-13", label: "no he suspès foto — un 6", kind: "curiosity",
-        theme: "finearts", x: 880, y: 355, phrase: false,
-        date: "9/6/26, 17:02", source: "Source [5] — Dkdkdk chat",
+        id: "pay-8", label: "miquelisabelyahoo", kind: "word",
+        theme: "payroll", x: 1385, y: 315, phrase: false,
+        date: "18/7/25, 6:13", source: "Source [10] — Chat with mama",
         contact: "alba", freq: 1,
-        context: "Passing a photography grade with a 6 after relief over not failing.",
-        quote: "no he suspes foto — un 6 jijiji"
+        context: "Parents' shared email handle combining Miguel and Isabel used to send the signed Barcelona contract.",
+        quote: "te passat el contracte per miquelisabelyahoo"
       },
       {
-        id: "art-14", label: "paper vegetal i acetat", kind: "word",
-        theme: "finearts", x: 1085, y: 365, phrase: false,
-        date: "14/12/25–15/12/25", source: "Source [10] — Chat with Mont novia",
-        contact: "Mont novia", freq: 2,
-        context: "Printmaking and assembly materials carried in envelopes and folders.",
-        quote: "Es l'envoltori blanc que tenies de l'acetat — bueno jo tb en tinc un a on porto el paper vegetal"
+        id: "pay-9", label: "amb aquesta herba sembla impossible aigua salada del mar", kind: "curiosity",
+        theme: "payroll", x: 985, y: 365, phrase: true,
+        date: "21/7/25, 5:39–6:31", source: "Source [10] — Chat with mama",
+        contact: "mama", freq: 1,
+        context: "Mama mistook a grassy Copenhagen beach photo for a lake and marveled that everyone rode bicycles just like at home.",
+        quote: "Que es un llac? Amb aquesta herba sembla impossible aigua salada del mar — es mar — Que xulo, i tothom amb bici, com aqui"
       },
       {
-        id: "art-15", label: "forats", kind: "word",
-        theme: "finearts", x: 1265, y: 368, phrase: false,
-        date: "14/12/25, 18:47", source: "Source [10] — Chat with Mont novia",
-        contact: "Mont novia", freq: 2,
-        context: "Perforating/punching holes in sheets or work pieces before submission.",
-        quote: "Despres faré lo dels forats"
+        id: "pay-10", label: "en Marc ha llogat la teva habitació?", kind: "fact",
+        theme: "payroll", x: 1385, y: 372, phrase: false,
+        date: "24/7/25, 9:56–10:35", source: "Source [10] — Chat with mama",
+        contact: "mama", freq: 1,
+        context: "Coordinating room handover, desk disassembly, and leaving keys in Barcelona while Alba was in Denmark until Sept 14.",
+        quote: "Alba, saps si en Marc ha llogat la teva habitació? — La taula se la queden o l'hem de desmuntar?"
       },
       {
-        id: "art-16", label: "projector i càmera", kind: "word",
-        theme: "finearts", x: 1360, y: 375, phrase: false,
-        date: "24/11/25, 13:53", source: "Source [8] — Trio chat",
+        id: "pay-11", label: "vaig deixar les claus a sobre la taula de l'escriptori", kind: "curiosity",
+        theme: "payroll", x: 990, y: 422, phrase: true,
+        date: "29/6/26, 12:34–14:03", source: "Source [10] — Chat with mama",
         contact: "alba", freq: 1,
-        context: "Motion-detection setup pairing a projector and camera for an interactive piece.",
-        quote: "i fer algo aixi? hi han programes que detecten el moviment, i es podria fer facil amb un projector i camera"
+        context: "Alba left her Barcelona apartment keys on the desk without notifying the landlords because she hadn't saved their number after calling about a broken radiator.",
+        quote: "vaig deixar les claus a sobre la taula de lescriptori — ELS HAS AVISAT? — no — no tinc el seu num"
       },
       {
-        id: "art-17", label: "art sonor", kind: "word",
-        theme: "finearts", x: 885, y: 402, phrase: false,
-        date: "8/12/25, 17:33", source: "Source [10] — Chat with Mont novia",
-        contact: "Mont novia", freq: 1,
-        context: "Sound art pivot when sculpture lacked fabric/materials at the moment.",
-        quote: "Escultura igual. No tinc teles. No puc fotre res. Art sonor bé tinc la idea per demà i ja fotre qualsevol cosa"
-      },
-      {
-        id: "art-18", label: "què és allò que m'ha creat", kind: "curiosity",
-        theme: "finearts", x: 1020, y: 412, phrase: true,
-        date: "May 2026 [10]", source: "Source [10] — Mont novia chat",
+        id: "pay-12", label: "Qui es la Isabel alba — ME MARE", kind: "curiosity",
+        theme: "payroll", x: 1385, y: 428, phrase: false,
+        date: "31/10/25, 14:45", source: "Source [15] — Chat with Mont novia",
         contact: "alba", freq: 1,
-        context: "Closing reflection on questioning what shaped one's identity rather than giving a final answer.",
-        quote: "Finalment, l’obra no pretén respondre completament la pregunta de qui soc, sinó oferir un espai de reflexió des d’on qüestionar què és allò que m’ha creat."
-      },
-      {
-        id: "art-19", label: "fer lo de linòlium", kind: "word",
-        theme: "finearts", x: 1320, y: 418, phrase: false,
-        date: "20/4/26, 12:38", source: "Source [10] (prior context)",
-        contact: "alba", freq: 1,
-        context: "Linoleum activity planned for older participants or studio group.",
-        quote: "i pels grans que acabin la activitat que tenien o que facin lo de linolium"
-      },
-      {
-        id: "art-20", label: "segon quatri i matrícula", kind: "word",
-        theme: "finearts", x: 1475, y: 422, phrase: false,
-        date: "26/1/26, 9:58", source: "Source [9] — Fine arts group chat",
-        contact: "jusep uni belles arts", freq: 2,
-        context: "Coordinating second-term subjects and enrollment dates (February 9).",
-        quote: "quin dia comença el segon quatri? i quines assignatures feu? m'he de modificar la matricula"
-      },
-      {
-        id: "art-21", label: "remolatxa del dinar i pètals vermells", kind: "curiosity",
-        theme: "finearts", x: 890, y: 455, phrase: false,
-        date: "23/11/25, 10:19", source: "Source [8] — Trio chat",
-        contact: "alba", freq: 1,
-        context: "Poetic/fictional fragment shared as a 'random text' in the trio chat.",
-        quote: "i alla al bany amb la mare li preguntà pel vermell de l'aigua ella em respongue que era la remolatxa del dinar, suposo que massa innocent per saber que a les flors de llet neixen pètals vermells"
-      },
-      {
-        id: "art-22", label: "procés vs. obra final", kind: "word",
-        theme: "finearts", x: 1275, y: 465, phrase: false,
-        date: "5/1/26, 12:47", source: "Source [8] — Trio chat",
-        contact: "teresa uni belles arts", freq: 2,
-        context: "Recurring studio question on where poetic/research text belongs in an artistic portfolio.",
-        quote: "el text el poetic el poso a lo de proces o obra final? obra final millor no?"
+        context: "Cross-source link: Mont asked who 'Isabel' was on a document/payslip, and Alba laughed 'ME MARE' (connecting Source 15 to Source 6).",
+        quote: "Qui es la Isabel alba — JAJAJJAJAJAJ — ME MARE"
       },
 
       // =========================================================================
-      // CLUSTER 3: DIGITAL, CODE & AI [Middle-Left Zone: x 60..760, y 610..1040]
+      // ZONE 03: BODY, SPACE & MIGRATORY WAITING [Top-Right: x 1900..2780, y 145..640]
+      // Sources [12], [14]
       // =========================================================================
       {
-        id: "dig-1", label: "detector d'IA: 34% a 70% i 100% català vs. 100% castellà", kind: "curiosity",
-        theme: "digital", x: 75, y: 625, phrase: true,
-        date: "8/1/26, 18:15–18:33", source: "Source [10] (prior context)",
-        contact: "Mont novia", freq: 2,
-        context: "Curiosity: AI detector score jumped from 34% to 70% after edits, and flipped between 100% human in Catalan and 100% AI in Spanish.",
-        quote: "Tenía un 34% de ia deia, ho he canviat i ara UN PUTO 70 — Flipo, si ho poso amb català posa 100% humà, ho poso en castellà i posa 100% ia"
-      },
-      {
-        id: "dig-2", label: "es del geminis", kind: "curiosity",
-        theme: "digital", x: 475, y: 632, phrase: false,
-        date: "5/6/26, 0:12", source: "Source [5] — Dkdkdk chat",
-        contact: "jusep uni belles arts", freq: 1,
-        context: "Candid admission that a polished seven-stage puppetry abstract came from Gemini rather than being written from scratch.",
-        quote: "no sembla meu — Perque ho dius — No es teu? — es del geminis — pero mola molt no?"
-      },
-      {
-        id: "dig-3", label: "Python i coses de codi", kind: "word",
-        theme: "digital", x: 80, y: 685, phrase: false,
-        date: "25/2/26, 20:29", source: "Source [13] — Chat with noel amic marcusgaltus",
-        contact: "noel amic marcusgaltus", freq: 1,
-        context: "Offer of help with Python and coding tasks via a tagged '[xato]' message.",
-        quote: "[xato]: Ei Alba! Clar que sí, cap problema! M'encanta ajudar amb Python i coses de codi."
-      },
-      {
-        id: "dig-4", label: "codi supermegaultra informàtic", kind: "curiosity",
-        theme: "digital", x: 265, y: 695, phrase: false,
-        date: "5/1/26, 14:28", source: "Source [10] (prior context)",
+        id: "mig-1", label: "el cos i l'espai: AQUÍ —————— ALLÀ", kind: "curiosity",
+        theme: "migration", x: 1915, y: 155, phrase: false,
+        date: "Undated notebook [12]", source: "Source [12] — Handwritten Essay (pp. 1–2)",
         contact: "alba", freq: 1,
-        context: "Playful exaggeration of 'hacker' programming code for an artistic piece.",
-        quote: "codi supermegaultra informatic preparat per el desenvolupament hacker de la peca programadora"
+        context: "Handwritten spatial diagram contrasting 'AQUÍ' (here) and 'ALLÀ' (there) across geographical and temporal absence.",
+        quote: "el cos i l'espai — Aqui —————— ALLÀ"
       },
       {
-        id: "dig-5", label: "esclavitud digital", kind: "word",
-        theme: "digital", x: 525, y: 695, phrase: false,
-        date: "5/1/26, 14:08–14:09", source: "Source [10] (prior context)",
-        contact: "teresa uni belles arts", freq: 2,
-        context: "Brainstorming title/concept around 'esclavitud' / 'esclavitud digital' and including code in the process.",
-        quote: "Esclavitud. Queda guay no? — esclavitud digital? falta posar titol"
-      },
-      {
-        id: "dig-6", label: "m'he posat a programar", kind: "word",
-        theme: "digital", x: 85, y: 745, phrase: false,
-        date: "24/5/26, 22:07", source: "Source [10] — Chat with Mont novia",
+        id: "mig-2", label: "visc el present com a lloc de pas, no com a una destinació", kind: "curiosity",
+        theme: "migration", x: 2265, y: 155, phrase: true,
+        date: "Undated notebook [12]", source: "Source [12] — Handwritten Essay (p. 1)",
         contact: "alba", freq: 1,
-        context: "Self-described 'fada' (fairy) turning to programming during late-night creative work.",
-        quote: "esque bro — soc una fada — i mhe posat a programar"
+        context: "Core reflection on experiencing the present as a transit corridor ('un trajecte') rather than a destination.",
+        quote: "Visc el present com a lloc de pas, no com a una destinació, sinó com a un trajecte"
       },
       {
-        id: "dig-7", label: "perq des q em van hackejar", kind: "curiosity",
-        theme: "digital", x: 265, y: 752, phrase: false,
-        date: "10/2/26, 7:41", source: "Source [10] (prior context)",
-        contact: "vicoLico", freq: 1,
-        context: "Social media account distrust after a past hack, tagged #vidadeobrero.",
-        quote: "perq des q em van hackejar molta gent no m'accepta #vidadeobrero"
-      },
-      {
-        id: "dig-8", label: "Readymag i Canva", kind: "word",
-        theme: "digital", x: 545, y: 752, phrase: false,
-        date: "3/10/25 & 4/1/26", source: "Source [8] & Source [10] (prior context)",
-        contact: "alba", freq: 2,
-        context: "Web and visual layout tools shared via links (readymag.website and canva.com).",
-        quote: "MONT https://readymag.website/u3443254483/5709860/ DIGUEM SI HO POTS OBRIR — link per el docu a canva"
-      },
-      {
-        id: "dig-9", label: "li he posat un cursor", kind: "word",
-        theme: "digital", x: 90, y: 802, phrase: false,
-        date: "5/1/26, 13:58", source: "Source [10] (prior context)",
-        contact: "Mont novia", freq: 1,
-        context: "Adding a custom cursor detail to a digital/web experiment.",
-        quote: "Li he posat un cursor. Juju"
-      },
-      {
-        id: "dig-10", label: "referents que em va dir el xat", kind: "curiosity",
-        theme: "digital", x: 265, y: 810, phrase: false,
-        date: "4/1/26, 18:23", source: "Source [8] — Trio chat",
+        id: "mig-3", label: "FOMO: la vida (d'allà) continua en un altre espai sense mi", kind: "curiosity",
+        theme: "migration", x: 1920, y: 210, phrase: true,
+        date: "Undated notebook [12]", source: "Source [12] — Handwritten Essay (p. 1)",
         contact: "alba", freq: 1,
-        context: "Using chat suggestions for visual references while keeping the option to swap them out.",
-        quote: "he posat dos referents q em va dir el xat pero podem canviarlos"
+        context: "Describing simultaneous geographical and temporal absence where relationships and spaces accumulate experiences without her.",
+        quote: "I mentre visc present en un lloc, la vida (d'allà) continua en un altre espai sense mi. crec que podria arribar-se a dir FOMO."
       },
       {
-        id: "dig-11", label: "pantalles d'argila amb IA", kind: "curiosity",
-        theme: "digital", x: 495, y: 815, phrase: false,
-        date: "3/10/25, 13:46", source: "Source [10] (prior context)",
+        id: "mig-4", label: "casa amb la família / Copenhague amb la parella / Berlín en residència", kind: "curiosity",
+        theme: "migration", x: 2335, y: 215, phrase: true,
+        date: "Undated notebook [12]", source: "Source [12] — Handwritten Essay (p. 2)",
         contact: "alba", freq: 1,
-        context: "Combining oral LGTBI+ testimonies, glass light/vibration screens, and AI-generated clay screens.",
-        quote: "Podem recollir testimonis orals de persones LGTBI+... i transformar-los en jocs de llum i vibració dins de pantalles de vidre. Paral·lelament, podem incorporar pantalles d’argila generades amb intel·ligència artificial"
+        context: "Explicitly maps her three living contexts across the entire archive: home with family, Copenhagen with her partner (Oriol), and Berlin in a student dorm.",
+        quote: "Jo sóc diferent a casa amb la família, a Copenhague vivint amb la meva parella, o a Berlín, en una residència estudiant."
       },
       {
-        id: "dig-12", label: "enllaç no funciona", kind: "word",
-        theme: "digital", x: 95, y: 858, phrase: false,
-        date: "13/12/25, 23:25", source: "Source [10] — Chat with Mont novia",
+        id: "mig-5", label: "El cos és el lloc on l'obra passa", kind: "word",
+        theme: "migration", x: 1925, y: 270, phrase: false,
+        date: "Undated notebook [12]", source: "Source [12] — Handwritten Essay (p. 2)",
         contact: "alba", freq: 1,
-        context: "Broken link encountered while checking sources.",
-        quote: "en plan no funciona el lin"
+        context: "Proposition treating the body itself as the site where the artwork takes place.",
+        quote: "El cos és el lloc on l'obra passa."
       },
-      {
-        id: "dig-13", label: "Instagram reel i Spotify track", kind: "word",
-        theme: "digital", x: 265, y: 865, phrase: false,
-        date: "10/6/26 & 22/5/26", source: "Source [5] & Source [10]",
-        contact: "Mont novia", freq: 2,
-        context: "Sharing short video reels and music tracks across conversations.",
-        quote: "https://www.instagram.com/reel/DZZxpeGgUes/ — https://open.spotify.com/track/5Ctzx0mMiUPAu9JqbAOY9n"
-      },
-      {
-        id: "dig-14", label: "missatges editats i eliminats", kind: "word",
-        theme: "digital", x: 490, y: 870, phrase: false,
-        date: "2025–2026", source: "Sources [3], [5], [7], [9], [10]",
-        contact: "Multiple contacts", freq: 12,
-        context: "Frequent presence of edited and deleted messages across both personal and work chats.",
-        quote: "Aquest missatge s'ha eliminat / <Aquest missatge s'ha editat>"
-      },
-
-      // =========================================================================
-      // CLUSTER 4: EVERYDAY LIFE, FRIENDS & DORMS [Middle-Right: x 840..1620, y 610..1040]
-      // =========================================================================
-      {
-        id: "per-1", label: "dorms vs. uni i classes d'alemany", kind: "curiosity",
-        theme: "personal", x: 855, y: 625, phrase: false,
-        date: "26/10/26, 16:30–16:32", source: "Source [9] — Chat with raquel berlin",
-        contact: "alba", freq: 2,
-        context: "Coordinating whether to meet at dorms or university before German classes in Berlin.",
-        quote: "are you in the dorms?? to go to the german classees — Nooo in uni — Meet u theree:))"
-      },
-      {
-        id: "per-2", label: "yoga mat i pumpkin", kind: "word",
-        theme: "personal", x: 1185, y: 632, phrase: false,
-        date: "26/10/26, 9:32–9:49", source: "Source [9] — Chat with raquel berlin",
-        contact: "raquel berlin", freq: 2,
-        context: "Casual morning exchange about yoga sessions, a yoga mat, and a pumpkin.",
-        quote: "ohh thats greatt the yoga wentt welll — Ahhh the pumpkin — Whattttt another yoga mate"
-      },
-      {
-        id: "per-3", label: "Freddie i Zofia at the studio", kind: "curiosity",
-        theme: "personal", x: 1365, y: 642, phrase: false,
-        date: "17/11/26, 13:58–19:42", source: "Source [9] — Chat with raquel berlin",
-        contact: "raquel berlin", freq: 3,
-        context: "Studio life, prototype deadlines until 20:00, a break smoke, and plans to hang out after lunch.",
-        quote: "Because I really need to finish the prototype of the website and we have a class there until 20pm — Tomorrow after lunch im going out with freddie — zofia and i were talking about it"
-      },
-      {
-        id: "per-4", label: "cavalcada de Reis a Sant Julià de Vilatorta", kind: "curiosity",
-        theme: "personal", x: 860, y: 685, phrase: false,
-        date: "5/1/26, 17:07", source: "Source [10] (prior context)",
-        contact: "laiieta muu", freq: 1,
-        context: "Local Three Kings parade plan at 18:30 heading to l'Ermita in Sant Julià de Vilatorta.",
-        quote: "6:30 ANEM A LHERMITA A VEURE LA CAVALCADA DE REIS DE SANT JULIA DE VILATORTA!"
-      },
-      {
-        id: "per-5", label: "Sants i sopant sense mòbil", kind: "word",
-        theme: "personal", x: 1235, y: 695, phrase: false,
-        date: "14/12/25–15/12/25", source: "Source [10] — Chat with Mont novia",
-        contact: "alba", freq: 2,
-        context: "Arriving near Sants station and stepping away from the phone during dinner.",
-        quote: "Ai 30 a Sants, q va lentillo — perdo que estava sopant i no twnia el mòbil"
-      },
-      {
-        id: "per-6", label: "el gat i flexazos", kind: "curiosity",
-        theme: "personal", x: 1445, y: 702, phrase: false,
-        date: "13/12/25, 23:33–23:40", source: "Source [10] — Chat with Mont novia",
-        contact: "alba", freq: 2,
-        context: "Late-night banter involving a startled cat scare and 'flexazos' ignored for mental health.",
-        quote: "ainquin susto el gat — Lit em venen flexazos Pero els ignoro per la meva salut mental"
-      },
-      {
-        id: "per-7", label: "Marc i noel amic marcusgaltus", kind: "word",
-        theme: "personal", x: 865, y: 742, phrase: false,
-        date: "25/2/26, 20:26–20:27", source: "Source [13] — Chat with noel amic marcusgaltus",
-        contact: "alba", freq: 2,
-        context: "Introducing oneself through mutual friend Marc ('l'amiga d'en marc').",
-        quote: "hola noeel soc l'alba — l'amiga d'en marc — holaa que tal alba, com estas?"
-      },
-      {
-        id: "per-8", label: "300 euros i #cagada", kind: "curiosity",
-        theme: "personal", x: 1155, y: 752, phrase: false,
-        date: "2/7/26 & 24/5/26", source: "Source [10]",
-        contact: "alba", freq: 2,
-        context: "Exclamations over a 300-euro cost and pre-presentation nerves.",
-        quote: "tu juro es passa que heavi 300 euros quina puta barbaritat — #cagada somio amb això"
-      },
-      {
-        id: "per-9", label: "en pànic per entregar tard", kind: "curiosity",
-        theme: "personal", x: 1365, y: 760, phrase: false,
-        date: "5/6/26, 0:02–0:04", source: "Source [5] — Dkdkdk chat",
-        contact: "Mont novia", freq: 2,
-        context: "Checking if an assignment portal still allows late submission instead of panicking.",
-        quote: "Pots entregar ho encara q Ho facis tard? — I jo vaig entrar en panic — Només has de mirar la tasca si et deixa entregar encara"
-      },
-      {
-        id: "per-10", label: "empanadíssim", kind: "word",
-        theme: "personal", x: 870, y: 798, phrase: false,
-        date: "24/5/26, 21:01", source: "Source [10] — Chat with Mont novia",
-        contact: "Mont novia", freq: 1,
-        context: "Colloquial Catalan expression for zoning out / being spaced out.",
-        quote: "Empanadisim Heavi"
-      },
-      {
-        id: "per-11", label: "runaway early from class", kind: "word",
-        theme: "personal", x: 1050, y: 805, phrase: false,
-        date: "17/11/26, 19:42", source: "Source [9] — Chat with raquel berlin",
-        contact: "raquel berlin", freq: 1,
-        context: "Heading home early after class in Berlin.",
-        quote: "Alooo I left i runaway A bit early im coming home now"
-      },
-      {
-        id: "per-12", label: "cosir", kind: "word",
-        theme: "personal", x: 1325, y: 810, phrase: false,
-        date: "8/12/25, 11:03", source: "Source [10] (prior context)",
-        contact: "alba", freq: 1,
-        context: "Weighing whether sewing is worth the effort or risky to pull off.",
-        quote: "jo crec que podem cosir pero sera una feinada i pot ser que la liem"
-      },
-
-      // =========================================================================
-      // CLUSTER 5: SITE OPS & WATER LOGS [Bottom-Left: x 60..760, y 1120..1660]
-      // =========================================================================
-      {
-        id: "log-1", label: "DAILY WATER REPORT — STORAGE /120", kind: "curiosity",
-        theme: "logistics", x: 75, y: 1135, phrase: false,
-        date: "2025–2026 [3]", source: "Source [3] — Work group log",
-        contact: "Anny feina", freq: 18,
-        context: "Recurring daily format tracking work week (WW), RECEIVED, USED, and STORAGE out of 120.",
-        quote: "DAILY WATER REPORT. WW: 5.1 RECEIVED: 80 USED: 31 STORAGE: (80/120)"
-      },
-      {
-        id: "log-2", label: "73 received vs. 80 reported", kind: "curiosity",
-        theme: "logistics", x: 375, y: 1142, phrase: false,
-        date: "27/1/26, 8:11", source: "Source [3] & prior context",
-        contact: "James trabajo", freq: 1,
-        context: "Discrepancy note correcting a water delivery count from 80 to 73.",
-        quote: "Anny we received 73 yesterday, not 80"
-      },
-      {
-        id: "log-3", label: "WW: 29.4 STORAGE: 149", kind: "curiosity",
-        theme: "logistics", x: 565, y: 1148, phrase: false,
-        date: "16/7/26, 10:32", source: "Source [3]",
-        contact: "Luci cope feina", freq: 1,
-        context: "Notable exception where STORAGE was reported as 149 without the usual /120 cap.",
-        quote: "DAILY WATER REPORT WW: 29.4 RECEIVED: 105 USED: 33 STORAGE: 149"
-      },
-      {
-        id: "log-4", label: "Lithium Fire Ext. recertification by Falck", kind: "curiosity",
-        theme: "logistics", x: 80, y: 1192, phrase: false,
-        date: "5/8/25 & 7/8/25", source: "Source [3]",
-        contact: "Edith trabajo H", freq: 2,
-        context: "Scheduling Falck at kl.7 to recertify lithium fire extinguishers moved earlier from CUB.",
-        quote: "Fri. 08/8 - Falck kl.7 - to recertify Lithium Fire Ext."
-      },
-      {
-        id: "log-5", label: "found only after expiring", kind: "curiosity",
-        theme: "logistics", x: 380, y: 1200, phrase: true,
-        date: "7/8/25, 18:30", source: "Source [3]",
-        contact: "James trabajo", freq: 1,
-        context: "Fire extinguishers placed earlier in CUB were denied by staff until expiration, requiring stricter tracking.",
-        quote: "Me and dora placed them long ago, but was moved to where we couldn't find them anymore... Now that it has run out of date, they now know where it has been."
-      },
-      {
-        id: "log-6", label: "water pipes closed at lunch", kind: "curiosity",
-        theme: "logistics", x: 85, y: 1248, phrase: false,
-        date: "6/8/25, 8:32", source: "Source [3]",
-        contact: "Edith trabajo H", freq: 1,
-        context: "Lunchtime water shutoff limited to construction building and toilet trailers; North Laydown unaffected.",
-        quote: "Hej All FYI - The water pipes will be closed during lunch time at the Construction building and toilet trailers only. Welfare areas North Laydown won’t be affected."
-      },
-      {
-        id: "log-7", label: "Water station 25, 50.2, is leaking", kind: "word",
-        theme: "logistics", x: 435, y: 1255, phrase: false,
-        date: "3/2/26, 8:26", source: "Source [3]",
-        contact: "haslundflemming feina", freq: 1,
-        context: "Leak report on water station 50.2 with follow-up on walkways first.",
-        quote: "Water station 25, 50.2, is leaking"
-      },
-      {
-        id: "log-8", label: "escape route sign missing & scaffolding", kind: "curiosity",
-        theme: "logistics", x: 90, y: 1302, phrase: false,
-        date: "3/2/26, 13:03–13:04", source: "Source [3]",
-        contact: "haslundflemming feina", freq: 2,
-        context: "Missing sign in PRO 1 basement pits and three escape signs pointing to a staircase closed by Flynn scaffolding.",
-        quote: "3 escape route signs are pointing towards staircase that is close with scaffolding with Flynn works. Location (building & floor): PRO 1, line 1 Basement Stair case 7"
-      },
-      {
-        id: "log-9", label: "E house 1 transformer room", kind: "word",
-        theme: "logistics", x: 475, y: 1312, phrase: false,
-        date: "11/9/25, 8:28–14:42", source: "Source [3]",
-        contact: "James trabajo", freq: 2,
-        context: "Locating units Nr. 267-268-269 on Cub 1 floor and E house 1 near the south gate.",
-        quote: "It is the last building before the south gate, or first building from south gate, opposite pro 1 — It is called the E house 1, transformer room"
-      },
-      {
-        id: "log-10", label: "A4 vs. A3 laminating sheets", kind: "curiosity",
-        theme: "logistics", x: 95, y: 1358, phrase: false,
-        date: "30/1/26, 8:35–8:47", source: "Source [3]",
-        contact: "alba", freq: 2,
-        context: "No A4 laminating sheets left at the office, but A3 sheets available in storage.",
-        quote: "does anyone know where the A4 sheets for laminating are at the office — I don't think there are any left — but there are A3 sheets in the storage"
-      },
-      {
-        id: "log-11", label: "CO2 extinguisher in UPS room 1st floor Warehouse", kind: "word",
-        theme: "logistics", x: 385, y: 1365, phrase: false,
-        date: "30/1/26, 9:43", source: "Source [3]",
-        contact: "haslundflemming feina", freq: 1,
-        context: "Specific fire extinguisher placement request in the UPS room on the 1st floor of Warehouse.",
-        quote: "Anni, I need a CO2 extinquisher in UPS room 1 floor Warehouse"
-      },
-      {
-        id: "log-12", label: "11.5 pallets brick waters + 2 in blue container", kind: "curiosity",
-        theme: "logistics", x: 95, y: 1412, phrase: false,
-        date: "12/8/26, 10:56–10:58", source: "Source [3]",
-        contact: "James trabajo", freq: 2,
-        context: "Stock count of brick water pallets split between main stock and the blue container.",
-        quote: "11.5 pallets of brick waters(eleven and half) — And 2 pallets in blue container"
-      },
-      {
-        id: "log-13", label: "48 uvex bottles & textilplåster", kind: "word",
-        theme: "logistics", x: 435, y: 1418, phrase: false,
-        date: "17/7/26, 9:41", source: "Source [3]",
-        contact: "Anny feina", freq: 1,
-        context: "48 bottles of uvex solution arrived while textile plasters and dispensers were still pending.",
-        quote: "48 bottles of uvex solution arrived, textilplåster and plasterdispensers still haven't arrived."
-      },
-      {
-        id: "log-14", label: "defibrillators calibrated before 28-10-2026", kind: "word",
-        theme: "logistics", x: 100, y: 1465, phrase: false,
-        date: "28/8/26, 10:20", source: "Source [3]",
-        contact: "Edith trabajo H", freq: 1,
-        context: "Calibration deadline check for two 2023 defibrillators at PRO-1 / PRO-02 stair 4.",
-        quote: "On Monday James trabajo check about the two defibrillator sfrom (2023) must be calibrated before 28-10-2026"
-      },
-      {
-        id: "log-15", label: "Fleming Verdis: +45 51 93 13 47", kind: "word",
-        theme: "logistics", x: 410, y: 1472, phrase: false,
-        date: "28/8/26, 9:47–9:51", source: "Source [3]",
-        contact: "Anny feina", freq: 1,
-        context: "Supply
