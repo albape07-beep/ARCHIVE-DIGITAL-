@@ -4,21 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Digital Archive — Thematic Scatter &amp; Curiosities Canvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #ffffff;
       --ink: #141414;
-      --muted: #666666;
-      --faint: #e8e8e8;
-      --hairline: #d4d4d4;
-      --panel-bg: rgba(255, 255, 255, 0.96);
+      --muted: #6e6e6e;
+      --faint: #eeeeee;
+      --panel-bg: rgba(255, 255, 255, 0.92);
 
       /* Subtle semantic text colors (strictly uniform 12px font size throughout) */
-      --c-contracts: #1f4e78;    /* Employment Contracts, Danish Admin & Legal Terms */
-      --c-payroll: #6b2d5c;      /* Spanish Payslips, Tax, Social Security & Family Admin */
+      --c-contracts: #1f4e78;    /* Danish Employment Contracts & Admin */
+      --c-payroll: #6b2d5c;      /* Spanish Payslips, Tax & Family Logistics */
       --c-migration: #1d5c46;    /* Body, Space, Migration & Waiting Reflections */
-      --c-finearts: #7a4919;     /* Fine Arts Studio, Visualities, Chat & Friends */
-      --c-siteops: #2f3e46;      /* Site Logistics, Water Dispensers, Planday & Safety */
+      --c-finearts: #7a4919;     /* Fine Arts Studio, Friends, AI & Berlin Cat Rescue */
+      --c-siteops: #2f3e46;      /* Site Logistics, Water Dispensers & Safety */
       --c-archive: #4a4a4a;      /* Archival Letters, Notes & Cross-Source Metrics */
     }
 
@@ -34,78 +36,75 @@
       height: 100%;
       background-color: var(--bg);
       color: var(--ink);
-      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-family: "Helvetica Neue", Helvetica, "Liberation Sans", "Inter", sans-serif;
       font-weight: 400;
       font-size: 12px;
-      line-height: 1.45;
+      line-height: 1.42;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Minimal floating control bar — top-left */
+    /* Borderless floating control bar — top-left */
     .floating-controls {
       position: fixed;
-      top: 12px;
+      top: 10px;
       left: 12px;
       z-index: 40;
       background: var(--panel-bg);
-      border: 1px solid var(--hairline);
-      padding: 8px 10px;
-      max-width: 620px;
-      font-size: 12px;
+      border: none;
+      padding: 6px 8px;
+      max-width: 340px;
+      font-size: 11px;
       font-weight: 400;
     }
 
-    .controls-top {
+    .controls-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    .controls-bottom {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
+      gap: 5px;
+      margin-bottom: 5px;
     }
 
     .ctrl-input,
     .ctrl-select,
     .ctrl-btn {
-      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-family: "Helvetica Neue", Helvetica, "Liberation Sans", "Inter", sans-serif;
       font-weight: 400;
-      font-size: 12px;
+      font-size: 11px;
       color: var(--ink);
-      background: var(--bg);
-      border: 1px solid var(--hairline);
-      padding: 3px 7px;
-      height: 24px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #d8d8d8;
+      padding: 2px 4px;
+      height: 20px;
       line-height: 1;
+      outline: none;
     }
 
     .ctrl-input {
-      width: 165px;
+      width: 145px;
     }
 
     .ctrl-btn {
       cursor: pointer;
+      color: var(--muted);
+    }
+
+    .ctrl-btn:hover {
+      color: var(--ink);
     }
 
     .ctrl-btn.active {
-      background: var(--ink);
-      color: var(--bg);
-      border-color: var(--ink);
+      color: var(--ink);
+      border-bottom: 1px solid var(--ink);
     }
 
     .legend-strip {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 1px solid var(--faint);
-      font-size: 12px;
+      gap: 7px 10px;
+      margin-top: 4px;
+      font-size: 11px;
     }
 
     .legend-item {
@@ -113,6 +112,11 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      color: var(--muted);
+    }
+
+    .legend-item:hover {
+      color: var(--ink);
     }
 
     .legend-item.dimmed {
@@ -121,24 +125,24 @@
 
     .swatch {
       display: inline-block;
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
     }
 
-    /* Unobtrusive marginalia / metadata panel — top-right */
+    /* Borderless marginalia / metadata panel — top-right */
     .marginalia-panel {
       position: fixed;
-      top: 12px;
+      top: 10px;
       right: 12px;
       z-index: 45;
-      width: 350px;
-      max-height: calc(100vh - 24px);
+      width: 315px;
+      max-height: calc(100vh - 20px);
       overflow-y: auto;
       background: var(--panel-bg);
-      border: 1px solid var(--hairline);
-      padding: 10px 12px;
-      font-size: 12px;
+      border: none;
+      padding: 6px 8px;
+      font-size: 11.5px;
       font-weight: 400;
     }
 
@@ -146,25 +150,30 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      border-bottom: 1px solid var(--faint);
-      padding-bottom: 5px;
-      margin-bottom: 8px;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
       color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.03em;
     }
 
     .marginalia-close {
       background: none;
       border: none;
       color: var(--muted);
-      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
-      font-size: 12px;
+      font-family: "Helvetica Neue", Helvetica, "Liberation Sans", "Inter", sans-serif;
+      font-size: 11px;
       font-weight: 400;
       cursor: pointer;
-      padding: 0 2px;
+      padding: 0;
+    }
+
+    .marginalia-close:hover {
+      color: var(--ink);
     }
 
     .meta-row {
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       word-break: break-word;
     }
 
@@ -173,9 +182,8 @@
     }
 
     .quote-block {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--faint);
+      margin-top: 7px;
+      padding-top: 6px;
       color: var(--ink);
       white-space: pre-wrap;
     }
@@ -197,20 +205,18 @@
 
     .spatial-canvas {
       position: relative;
-      width: 2860px;
-      height: 2060px;
+      width: 2680px;
+      height: 1960px;
       background: var(--bg);
       transform-origin: 0 0;
     }
 
     .cluster-anchor {
       position: absolute;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 400;
       color: var(--muted);
-      border-bottom: 1px solid var(--faint);
-      padding-bottom: 2px;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       pointer-events: none;
       user-select: none;
@@ -218,36 +224,34 @@
 
     .scatter-item {
       position: absolute;
-      font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+      font-family: "Helvetica Neue", Helvetica, "Liberation Sans", "Inter", sans-serif;
       font-size: 12px;
       font-weight: 400;
-      line-height: 1.3;
+      line-height: 1.32;
       cursor: pointer;
       white-space: nowrap;
-      padding: 1px 3px;
-      transition: opacity 0.14s ease, background-color 0.14s ease;
+      padding: 1px 2px;
+      transition: opacity 0.12s ease, background-color 0.12s ease;
     }
 
     .scatter-item.phrase-item {
       white-space: normal;
-      max-width: 280px;
+      max-width: 255px;
     }
 
     .scatter-item:hover,
     .scatter-item.selected {
-      background-color: #f3f3f3;
-      outline: 1px solid var(--hairline);
+      background-color: #f2f2f2;
       z-index: 25;
     }
 
     .scatter-item.matched {
-      background-color: #fff8c5;
-      outline: 1px solid #c9b854;
+      background-color: #fff6bf;
       z-index: 20;
     }
 
     .scatter-item.dimmed {
-      opacity: 0.13;
+      opacity: 0.14;
     }
 
     /* Theme text colors (uniform 12px size) */
@@ -261,8 +265,8 @@
     /* Compact Analytical Index / Metrics Summary View */
     .index-view {
       display: none;
-      padding: 96px 24px 64px 24px;
-      max-width: 1180px;
+      padding: 135px 24px 64px 24px;
+      max-width: 1140px;
       font-size: 12px;
       font-weight: 400;
     }
@@ -276,438 +280,26 @@
     }
 
     .index-section {
-      margin-bottom: 28px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--faint);
+      margin-bottom: 26px;
+      padding-bottom: 14px;
     }
 
     .index-heading {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 400;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
-      margin: 0 0 10px 0;
+      margin: 0 0 8px 0;
     }
 
     .metrics-line {
       display: flex;
       flex-wrap: wrap;
-      gap: 20px;
+      gap: 18px;
       margin-bottom: 8px;
     }
 
     .compact-list {
       list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .compact-list li {
-      padding: 4px 0;
-      border-bottom: 1px solid #f5f5f5;
-      cursor: pointer;
-    }
-
-    .compact-list li:hover {
-      background: #fafafa;
-    }
-
-    .muted-inline {
-      color: var(--muted);
-    }
-  </style>
-</head>
-<body>
-  <!-- Minimal Floating Control Bar (Top-Left) -->
-  <div class="floating-controls" id="floatingControls">
-    <div class="controls-top">
-      <input type="text" id="searchInput" class="ctrl-input" placeholder="Search word, quote, number..." aria-label="Search archive items" />
-      <select id="themeFilter" class="ctrl-select" aria-label="Filter by theme">
-        <option value="ALL">All themes</option>
-        <option value="contracts">Danish Contracts &amp; Admin</option>
-        <option value="payroll">Payslips, Tax &amp; Family Logistics</option>
-        <option value="migration">Body, Space &amp; Waiting</option>
-        <option value="finearts">Fine Arts Studio, Friends &amp; AI</option>
-        <option value="siteops">Site Ops, Water &amp; Planday</option>
-        <option value="archive">Archival Letters, Notes &amp; Metrics</option>
-      </select>
-      <select id="contactFilter" class="ctrl-select" aria-label="Filter by clean contact name">
-        <option value="ALL">All contacts</option>
-      </select>
-    </div>
-    <div class="controls-bottom">
-      <select id="sourceFilter" class="ctrl-select" aria-label="Filter by source">
-        <option value="ALL">All sources (15)</option>
-      </select>
-      <select id="yearFilter" class="ctrl-select" aria-label="Filter by year">
-        <option value="ALL">All years</option>
-        <option value="2000">2000</option>
-        <option value="2021">2021</option>
-        <option value="2023">2023</option>
-        <option value="2025">2025</option>
-        <option value="2026">2026</option>
-      </select>
-      <button type="button" id="zoomOutBtn" class="ctrl-btn" title="Zoom out">-</button>
-      <button type="button" id="zoomResetBtn" class="ctrl-btn" title="Reset zoom">100%</button>
-      <button type="button" id="zoomInBtn" class="ctrl-btn" title="Zoom in">+</button>
-      <button type="button" id="viewCanvasBtn" class="ctrl-btn active">Thematic Scatter &amp; Curiosities Canvas</button>
-      <button type="button" id="viewIndexBtn" class="ctrl-btn">Analytical Index / Metrics Summary</button>
-      <button type="button" id="resetFiltersBtn" class="ctrl-btn">Reset</button>
-    </div>
-    <div class="legend-strip" id="legendStrip">
-      <span class="legend-item" data-theme="contracts"><span class="swatch" style="background: var(--c-contracts);"></span>Danish Contracts &amp; Admin</span>
-      <span class="legend-item" data-theme="payroll"><span class="swatch" style="background: var(--c-payroll);"></span>Payslips, Tax &amp; Family</span>
-      <span class="legend-item" data-theme="migration"><span class="swatch" style="background: var(--c-migration);"></span>Body, Space &amp; Waiting</span>
-      <span class="legend-item" data-theme="finearts"><span class="swatch" style="background: var(--c-finearts);"></span>Fine Arts, Friends &amp; AI</span>
-      <span class="legend-item" data-theme="siteops"><span class="swatch" style="background: var(--c-siteops);"></span>Site Ops, Water &amp; Planday</span>
-      <span class="legend-item" data-theme="archive"><span class="swatch" style="background: var(--c-archive);"></span>Archival Letters &amp; Metrics</span>
-    </div>
-  </div>
-
-  <!-- Unobtrusive Marginalia / Metadata Panel (Top-Right) -->
-  <aside class="marginalia-panel" id="marginaliaPanel" aria-live="polite">
-    <div class="marginalia-header">
-      <span>MARGINALIA / METADATA INSPECTOR</span>
-      <button type="button" class="marginalia-close" id="clearSelectionBtn" title="Clear selection">clear</button>
-    </div>
-    <div id="marginaliaContent">
-      <div class="meta-row"><span class="meta-label">Status:</span> Hover or click any scattered loose word, fact, curiosity, date, or metric across the canvas to inspect full source metadata and verbatim text.</div>
-      <div class="meta-row"><span class="meta-label">Complete Corpus:</span> All 15 uploaded sources [3]–[17] balanced across 6 spatial zones (contracts, payslips, site logs, WOC lists, Musa chat, Berlin cat chat, Mama chat, friends chat, handwritten essays, water dispensers inventory, and Christmas 2000 Danish letter).</div>
-      <div class="meta-row"><span class="meta-label">Conventions:</span> UI &amp; analysis in English; Catalan messages and quotes preserved verbatim in Catalan; all emojis stripped from contact names.</div>
-    </div>
-  </aside>
-
-  <!-- Expansive 2D Spatial Scatter & Curiosities Canvas -->
-  <main class="canvas-viewport" id="canvasViewport">
-    <div class="spatial-canvas" id="spatialCanvas"></div>
-  </main>
-
-  <!-- Compact Analytical Index / Metrics Summary View -->
-  <section class="index-view" id="indexView">
-    <div class="index-section">
-      <h2 class="index-heading">Dataset Metrics &amp; Cross-Source Overview</h2>
-      <div class="metrics-line" id="summaryMetrics"></div>
-    </div>
-    <div class="index-section">
-      <h2 class="index-heading">Complete Source Inventory (All 15 Sources [3]–[17])</h2>
-      <ul class="compact-list" id="sourceSummaryList"></ul>
-    </div>
-    <div class="index-section">
-      <h2 class="index-heading">Curiosities, Discrepancies &amp; Analytical Findings Index</h2>
-      <ul class="compact-list" id="curiositiesSummaryList"></ul>
-    </div>
-    <div class="index-section">
-      <h2 class="index-heading">Clean Contacts &amp; Entities Index (Emojis Stripped)</h2>
-      <ul class="compact-list" id="contactsSummaryList"></ul>
-    </div>
-  </section>
-
-  <script>
-    // Complete self-contained archive extracted from ALL 15 uploaded sources [3]–[17].
-    // All contact names are clean plain text with emojis strictly removed.
-    // Catalan messages and quotes remain verbatim in Catalan; UI and analytical notes are in English.
-
-    const ARCHIVE_ITEMS = [
-      // =========================================================================
-      // ZONE 01: DANISH EMPLOYMENT CONTRACTS & ADMIN [Top-Left: x 60..880, y 145..640]
-      // Sources [3], [5], [8]
-      // =========================================================================
-      {
-        id: "con-1", label: "MD Byg & Installation ApS (CVR 42650536)", kind: "fact",
-        theme: "contracts", x: 75, y: 155, phrase: false,
-        date: "25-05-25 & 09-01-26", source: "Source [3] & Source [5] — Employment Contracts",
-        contact: "Alba Perez Valls", freq: 2,
-        context: "Employer based at Smedeland 7, 1, 2600 Glostrup hiring Alba Perez Valls across two contracts.",
-        quote: "MD Byg & Installation ApS — CVR No. 42650536 — Smedeland 7, 1, 2600 Glostrup"
-      },
-      {
-        id: "con-2", label: "Base salary: DKK 150.00 per hour", kind: "metric",
-        theme: "contracts", x: 375, y: 155, phrase: false,
-        date: "25-05-25 & 09-01-26", source: "Source [3] & Source [5] — Employment Contracts",
-        contact: "Alba Perez Valls", freq: 2,
-        context: "Identical base hourly rate across both the July 2025 and January 2026 contracts under DI agreement.",
-        quote: "Base salary: DKK 150.00 per hour"
-      },
-      {
-        id: "con-3", label: "Evening +DKK 30.15 / Night +DKK 51.85", kind: "metric",
-        theme: "contracts", x: 615, y: 162, phrase: false,
-        date: "25-05-25 & 09-01-26", source: "Source [3] & Source [5] — Employment Contracts",
-        contact: "Alba Perez Valls", freq: 2,
-        context: "Shift supplements: +50% first 3h overtime/Saturday, +100% thereafter & Sundays/holidays; evening 18–22; night 22–06.",
-        quote: "Evening shift from 18 – 22: DKK 30.15 supplement per hour / Night shift from 22-06: DKK 51.85 supplement per hour"
-      },
-      {
-        id: "con-4", label: "Robert Jacobsens vej 70, 4.2 — 2300 København S", kind: "word",
-        theme: "contracts", x: 80, y: 205, phrase: false,
-        date: "25-05-25 & 09-01-26", source: "Source [3] & Source [5] — Employment Contracts",
-        contact: "Alba Perez Valls", freq: 2,
-        context: "Copenhagen residential address listed on both employment contracts.",
-        quote: "Alba Pérez Valls — Robert Jacobsens vej 70,4.2 — 2300 København S"
-      },
-      {
-        id: "con-5", label: "37 hours per week & self-paid breaks", kind: "curiosity",
-        theme: "contracts", x: 405, y: 208, phrase: false,
-        date: "09-01-26", source: "Source [5] — Jan 2026 Employment Contract",
-        contact: "Alba Perez Valls", freq: 1,
-        context: "Clause 3.1 in the Jan 2026 contract explicitly adds 'Brake times are self-paid by the employee' alongside 37h/week.",
-        quote: "The employees' normal working hours are 37 hours per week distributed according to ongoing weekly schedules. Brake times are self-paid by the employee."
-      },
-      {
-        id: "con-6", label: "19 Jan 2026 to 9 Feb 2026 (22-day fixed term)", kind: "curiosity",
-        theme: "contracts", x: 650, y: 215, phrase: false,
-        date: "09-01-26", source: "Source [5] — Jan 2026 Employment Contract",
-        contact: "Alba Perez Valls", freq: 1,
-        context: "Second contract had an automatic cessation date after 3 weeks (19 Jan – 9 Feb 2026), yet Clause 11.1 still kept a 3-month probation text.",
-        quote: "The employe will be employed from 19. January 2026 as Construction Service. The contract will automatically be ceased/terminated on February 9, 2026"
-      },
-      {
-        id: "con-7", label: "Tryg A'S vs. Top danmark A'S insurance shift", kind: "curiosity",
-        theme: "contracts", x: 85, y: 258, phrase: false,
-        date: "25-05-25 vs 09-01-26", source: "Source [3] & Source [5] — Employment Contracts",
-        contact: "MD Byg & Installation ApS", freq: 2,
-        context: "Workers' compensation insurer changed from Tryg A'S (May 2025 contract) to Top danmark A'S (Jan 2026 contract).",
-        quote: "workers' compensation insurance at Tryg A'S [Source 3] -> workers' compensation insurance at Top danmark A'S [Source 5]"
-      },
-      {
-        id: "con-8", label: "report illness no later than 05:00", kind: "fact",
-        theme: "contracts", x: 415, y: 262, phrase: false,
-        date: "25-05-25 & 09-01-26", source: "Source [3] & Source [5] — Employment Contracts",
-        contact: "Alba Perez Valls", freq: 2,
-        context: "Strict early-morning absence notification deadline under Clause 6.1.",
-        quote: "In the event of illness, the Employee is obliged to report absence to the Company as soon as possible and no later than 05:00 on the first day of absence."
-      },
-      {
-        id: "con-9", label: "unauthorized ppeople (verbatim typo)", kind: "curiosity",
-        theme: "contracts", x: 645, y: 268, phrase: false,
-        date: "25-05-25 & 09-01-26", source: "Source [3] & Source [5] — Employment Contracts",
-        contact: "MD Byg & Installation ApS", freq: 2,
-        context: "Template typo ('unauthorized ppeople', 'employe', 'Brake times', 'No right of line') carried verbatim across both contracts.",
-        quote: "must be stored carefully, kept confidential, and must not be disclosed to unauthorized ppeople"
-      },
-      {
-        id: "con-10", label: "yellow card vs. CPR & Skat for first salary", kind: "curiosity",
-        theme: "contracts", x: 90, y: 312, phrase: true,
-        date: "29/7/25, 9:15–9:23", source: "Source [8] — Chat with Musa jefe cph",
-        contact: "alba", freq: 1,
-        context: "Musa initially asked for the Danish yellow health card to process salary, then accepted CPR number (2012057434) after Alba clarified she already had CPR and Skat.",
-        quote: "But I have the CPR and the Skat, that is not enough? I thought the yellow card is for the medical stuff — Yes the cpr send me that — 2012057434"
-      },
-      {
-        id: "con-11", label: "mdbyginstallationaps.planday.com", kind: "word",
-        theme: "contracts", x: 420, y: 318, phrase: false,
-        date: "21/8/25, 17:47", source: "Source [8] — Chat with Musa jefe cph",
-        contact: "Musa jefe cph", freq: 3,
-        context: "Planday clock-in portal URL sent by Musa; Alba occasionally forgot to check in and Musa adjusted hours manually.",
-        quote: "Take the first one and then login with URL in the bottom and press this code mdbyginstallationaps.planday.com"
-      },
-      {
-        id: "con-12", label: "shoe size 38 & trouser size 36/38", kind: "fact",
-        theme: "contracts", x: 660, y: 325, phrase: false,
-        date: "7/7/25 & 12/7/26", source: "Source [8] — Chat with Musa jefe cph",
-        contact: "alba", freq: 2,
-        context: "Workwear sizing recorded across two summers: shoe size 38 in July 2025, trousers 36/38 in July 2026.",
-        quote: "What is your shoe size? — 38 / What is your trouser size — 36/38 depending on the trousers — 38 on the shoes"
-      },
-      {
-        id: "con-13", label: "menstrual pain: just say 'I won't be coming today'", kind: "curiosity",
-        theme: "contracts", x: 95, y: 368, phrase: true,
-        date: "20/8/25, 5:17–9:50", source: "Source [8] — Chat with Musa jefe cph",
-        contact: "Musa jefe cph", freq: 1,
-        context: "When Alba apologized at 05:17 for missing work due to menstrual pain, Musa replied she never needed to apologize or disclose details.",
-        quote: "When it happens in the future, you can just say “I won’t be coming today” have a nice day"
-      },
-      {
-        id: "con-14", label: "Nicholas bottini & office keycode for rain gloves", kind: "word",
-        theme: "contracts", x: 425, y: 375, phrase: false,
-        date: "28/7/25, 10:38–12:33", source: "Source [8] — Chat with Musa jefe cph",
-        contact: "Musa jefe cph", freq: 1,
-        context: "Requesting rain/snow gloves to clean water dispensers; Nicholas Bottini held the office door code.",
-        quote: "Hi Alba just tell Nicholas bottini, he have the code to my office but I am not sure if I have your size otherwise can you wait till tomorrow"
-      },
-      {
-        id: "con-15", label: "missed bus stop with Oriol (20-25 min late)", kind: "word",
-        theme: "contracts", x: 95, y: 422, phrase: false,
-        date: "22/8/25, 6:59", source: "Source [8] — Chat with Musa jefe cph",
-        contact: "alba", freq: 1,
-        context: "Morning commute delay notice while traveling together with Oriol.",
-        quote: "Hi Musa, Oriol and I missed the bus stop, we are gonna be 20-25 minutes late. I'm sorry."
-      },
-      {
-        id: "con-16", label: "away > 3 months -> retake safety course", kind: "fact",
-        theme: "contracts", x: 425, y: 428, phrase: false,
-        date: "6/7/26, 13:01–14:32", source: "Source [8] — Chat with Musa jefe cph",
-        contact: "alba", freq: 1,
-        context: "Returning in July 2026 after leaving Sept 12, 2025 required checking whether the site safety induction had expired (>3 months).",
-        quote: "I believe I have to take it again since I've been away for more than 3 months."
-      },
-      {
-        id: "con-17", label: "Facundo no longer working there (locker check)", kind: "word",
-        theme: "contracts", x: 675, y: 428, phrase: false,
-        date: "6/8/25, 9:00–13:42", source: "Source [8] — Chat with Musa jefe cph",
-        contact: "alba", freq: 1,
-        context: "Alba audited cabin lockers and verified Facundo's departure with Musa.",
-        quote: "Hi Musa, do you know if Facundo still works here? Because I'm checking all the people in the cabins so we can know the lockers we have"
-      },
-      {
-        id: "con-18", label: "stayed until 6 PM on Friday the 11th", kind: "word",
-        theme: "contracts", x: 100, y: 472, phrase: false,
-        date: "7/9/26, 6:17", source: "Source [8] — Chat with Musa jefe cph",
-        contact: "alba", freq: 1,
-        context: "Logging evening overtime hours (until 18:00) on a Friday shift.",
-        quote: "Hi Musa, just to let you know that last Friday, the 11th, I stayed until 6 PM."
-      },
-      {
-        id: "con-19", label: "masses contractes laborals he tingut", kind: "curiosity",
-        theme: "contracts", x: 425, y: 478, phrase: false,
-        date: "30/10/25, 16:40–16:42", source: "Source [15] — Chat with Mont novia",
-        contact: "alba", freq: 1,
-        context: "Irony: Alba used her real-world familiarity with employment contracts to draft a fictional contract for her 'visualitats' art assignment.",
-        quote: "mhe passat el mati fent el contracte de visualitats — masses contractes laborals he tingut — mho he tret del cul"
-      },
-
-      // =========================================================================
-      // ZONE 02: SPANISH PAYSLIPS, TAX & FAMILY LOGISTICS [Top-Center: x 960..1820, y 145..640]
-      // Sources [6], [10]
-      // =========================================================================
-      {
-        id: "pay-1", label: "JAUME SABORIT, SL — Calldetenes", kind: "fact",
-        theme: "payroll", x: 975, y: 155, phrase: false,
-        date: "31-05-2026", source: "Source [6] — Payslip 1 (Isabel Valls Puigcorbe)",
-        contact: "mama", freq: 1,
-        context: "May 2026 Spanish payroll slip for Isabel Valls Puigcorbe (OFC 1 ADMN, seniority since 06-06-11, C/ Doctor Sanmartí 10, Calldetenes).",
-        quote: "EMPRESA: JAUME SABORIT, SL — TREBALLADOR: VALLS PUIGCORBE, ISABEL — CATEGORIA: OFC 1 ADMN — ANTIG: 06-06-11"
-      },
-      {
-        id: "pay-2", label: "1.783,85 € net (2.354,49 € gross / IRPF 16,54%)", kind: "metric",
-        theme: "payroll", x: 1275, y: 155, phrase: false,
-        date: "31-05-2026", source: "Source [6] — Payslip 1 (Isabel Valls Puigcorbe)",
-        contact: "mama", freq: 1,
-        context: "Breakdown: Salari base 1.231,07 €, Incentiu personal 195,36 €, Transport 178,63 €, Plus conv 749,43 €; deductions 570,64 € (IRPF 389,43 €).",
-        quote: "TOTAL MERITAT: 2.354,49 — TOTAL DEDU.: 570,64 — LIQUID TOTAL A PERCEBRE: 1.783,85 €"
-      },
-      {
-        id: "pay-3", label: "TRANSLLET, S.L.U. — Seva / Sant Julià de Vilatorta", kind: "fact",
-        theme: "payroll", x: 975, y: 205, phrase: false,
-        date: "31 MAIG 2026", source: "Source [6] — Payslip 2 (Miguel Angel Perez Rodriguez)",
-        contact: "papa", freq: 1,
-        context: "May 2026 payslip for Miguel Angel Perez Rodriguez (COND.MEC G, seniority 11 ABR 23, C/ de l'Altarriba 26 A, Sant Julià de Vilatorta).",
-        quote: "EMPRESA: TRANSLLET, S.L. — TREBALLADOR/A: PEREZ RODRIGUEZ, MIGUEL ANGEL — CATEGORIA: COND.MEC G"
-      },
-      {
-        id: "pay-4", label: "2.200,00 € net (2.944,05 € gross / Cost empresa 4.159,17 €)", kind: "metric",
-        theme: "payroll", x: 1335, y: 208, phrase: false,
-        date: "31 MAIG 2026", source: "Source [6] — Payslip 2 (Miguel Angel Perez Rodriguez)",
-        contact: "papa", freq: 1,
-        context: "Breakdown: Salari base 1.473,43 €, Plus conveni 407,96 €, Bossa vacances 41,66 €, Paga beneficis 154,64 €, Comp. salarial 866,36 €; IRPF 18,09% (532,58 €).",
-        quote: "T. PERCEPCIONS: 2.944,05 — T. DEDUCCIONS: 744,05 — LÍQUID A PERCEBRE: 2.200,00 — COST EMPRESA: 4.159,17"
-      },
-      {
-        id: "pay-5", label: "parental guarantee for rent (30/6/26)", kind: "curiosity",
-        theme: "payroll", x: 980, y: 258, phrase: true,
-        date: "30/6/26, 17:49", source: "Source [10] — Chat with mama",
-        contact: "alba", freq: 1,
-        context: "Explains why both parents' May 2026 payslips [Source 6] are in the archive: Alba forwarded a landlord message accepting a parental rent guarantee.",
-        quote: "Given your situation, I'd be happy to accept a parental guarantee for the rent. Could you please send me:"
-      },
-      {
-        id: "pay-6", label: "monitora d'extraescolars artístics", kind: "fact",
-        theme: "payroll", x: 1345, y: 262, phrase: false,
-        date: "15/7/25, 8:34", source: "Source [10] — Chat with mama",
-        contact: "alba", freq: 1,
-        context: "While working in Copenhagen in July 2025, Alba got hired in Barcelona for Mondays & Tuesdays (17:00–18:30) as an art extracurricular instructor.",
-        quote: "mho demanen per la feina a barcelona — em contracten — dilluns i dimarts de 17 a 18:30 monitora d extrascolars artistics"
-      },
-      {
-        id: "pay-7", label: "NASS 0820240005094500 & nòmines de la Renovacion", kind: "fact",
-        theme: "payroll", x: 980, y: 312, phrase: false,
-        date: "15/7/25, 8:37–9:18", source: "Source [10] — Chat with mama",
-        contact: "mama", freq: 1,
-        context: "Mama looked up Alba's Social Security affiliation number from her old 'Renovacion' payslips in the studio closet.",
-        quote: "El NASS es el número afiliació Seguretat Social — Ho tens anotat en les nòmines de la Renovacion — 0820240005094500"
-      },
-      {
-        id: "pay-8", label: "miquelisabelyahoo", kind: "word",
-        theme: "payroll", x: 1385, y: 315, phrase: false,
-        date: "18/7/25, 6:13", source: "Source [10] — Chat with mama",
-        contact: "alba", freq: 1,
-        context: "Parents' shared email handle combining Miguel and Isabel used to send the signed Barcelona contract.",
-        quote: "te passat el contracte per miquelisabelyahoo"
-      },
-      {
-        id: "pay-9", label: "amb aquesta herba sembla impossible aigua salada del mar", kind: "curiosity",
-        theme: "payroll", x: 985, y: 365, phrase: true,
-        date: "21/7/25, 5:39–6:31", source: "Source [10] — Chat with mama",
-        contact: "mama", freq: 1,
-        context: "Mama mistook a grassy Copenhagen beach photo for a lake and marveled that everyone rode bicycles just like at home.",
-        quote: "Que es un llac? Amb aquesta herba sembla impossible aigua salada del mar — es mar — Que xulo, i tothom amb bici, com aqui"
-      },
-      {
-        id: "pay-10", label: "en Marc ha llogat la teva habitació?", kind: "fact",
-        theme: "payroll", x: 1385, y: 372, phrase: false,
-        date: "24/7/25, 9:56–10:35", source: "Source [10] — Chat with mama",
-        contact: "mama", freq: 1,
-        context: "Coordinating room handover, desk disassembly, and leaving keys in Barcelona while Alba was in Denmark until Sept 14.",
-        quote: "Alba, saps si en Marc ha llogat la teva habitació? — La taula se la queden o l'hem de desmuntar?"
-      },
-      {
-        id: "pay-11", label: "vaig deixar les claus a sobre la taula de l'escriptori", kind: "curiosity",
-        theme: "payroll", x: 990, y: 422, phrase: true,
-        date: "29/6/26, 12:34–14:03", source: "Source [10] — Chat with mama",
-        contact: "alba", freq: 1,
-        context: "Alba left her Barcelona apartment keys on the desk without notifying the landlords because she hadn't saved their number after calling about a broken radiator.",
-        quote: "vaig deixar les claus a sobre la taula de lescriptori — ELS HAS AVISAT? — no — no tinc el seu num"
-      },
-      {
-        id: "pay-12", label: "Qui es la Isabel alba — ME MARE", kind: "curiosity",
-        theme: "payroll", x: 1385, y: 428, phrase: false,
-        date: "31/10/25, 14:45", source: "Source [15] — Chat with Mont novia",
-        contact: "alba", freq: 1,
-        context: "Cross-source link: Mont asked who 'Isabel' was on a document/payslip, and Alba laughed 'ME MARE' (connecting Source 15 to Source 6).",
-        quote: "Qui es la Isabel alba — JAJAJJAJAJAJ — ME MARE"
-      },
-
-      // =========================================================================
-      // ZONE 03: BODY, SPACE & MIGRATORY WAITING [Top-Right: x 1900..2780, y 145..640]
-      // Sources [12], [14]
-      // =========================================================================
-      {
-        id: "mig-1", label: "el cos i l'espai: AQUÍ —————— ALLÀ", kind: "curiosity",
-        theme: "migration", x: 1915, y: 155, phrase: false,
-        date: "Undated notebook [12]", source: "Source [12] — Handwritten Essay (pp. 1–2)",
-        contact: "alba", freq: 1,
-        context: "Handwritten spatial diagram contrasting 'AQUÍ' (here) and 'ALLÀ' (there) across geographical and temporal absence.",
-        quote: "el cos i l'espai — Aqui —————— ALLÀ"
-      },
-      {
-        id: "mig-2", label: "visc el present com a lloc de pas, no com a una destinació", kind: "curiosity",
-        theme: "migration", x: 2265, y: 155, phrase: true,
-        date: "Undated notebook [12]", source: "Source [12] — Handwritten Essay (p. 1)",
-        contact: "alba", freq: 1,
-        context: "Core reflection on experiencing the present as a transit corridor ('un trajecte') rather than a destination.",
-        quote: "Visc el present com a lloc de pas, no com a una destinació, sinó com a un trajecte"
-      },
-      {
-        id: "mig-3", label: "FOMO: la vida (d'allà) continua en un altre espai sense mi", kind: "curiosity",
-        theme: "migration", x: 1920, y: 210, phrase: true,
-        date: "Undated notebook [12]", source: "Source [12] — Handwritten Essay (p. 1)",
-        contact: "alba", freq: 1,
-        context: "Describing simultaneous geographical and temporal absence where relationships and spaces accumulate experiences without her.",
-        quote: "I mentre visc present en un lloc, la vida (d'allà) continua en un altre espai sense mi. crec que podria arribar-se a dir FOMO."
-      },
-      {
-        id: "mig-4", label: "casa amb la família / Copenhague amb la parella / Berlín en residència", kind: "curiosity",
-        theme: "migration", x: 2335, y: 215, phrase: true,
-        date: "Undated notebook [12]", source: "Source [12] — Handwritten Essay (p. 2)",
-        contact: "alba", freq: 1,
-        context: "Explicitly maps her three living contexts across the entire archive: home with family, Copenhagen with her partner (Oriol), and Berlin in a student dorm.",
-        quote: "Jo sóc diferent a casa amb la família, a Copenhague vivint amb la meva parella, o a Berlín, en una residència estudiant."
-      },
-      {
-        id: "mig-5", label: "El cos és el lloc on l'obra passa", kind: "word",
-        theme: "migration", x: 1925, y: 270, phrase: false,
-        date: "Undated notebook [12]", source: "Source [12] — Handwritten Essay (p. 2)",
-        contact: "alba", freq: 1,
-        context: "Proposition treating the body itself as the site where the artwork takes place.",
-        quote: "El cos és el lloc on l'obra passa."
-      },
+      margin
